@@ -1,0 +1,52 @@
+# Fiil Kartları — BENİ OKU
+
+İngilizce düzensiz fiillerin 1., 2. ve 3. hallerini çalışmak için telefonda çalışan bilgi kartı (flashcard) uygulaması. GitHub Pages üzerinden yayınlanır; Claude hesabı gerektirmez.
+
+## Telefona kurulum (iPhone)
+
+1. Safari'de uygulamanın adresini aç: `https://sesta54.github.io/fiil-kartlari/`
+2. Alttaki **Paylaş** düğmesine dokun → **Ana Ekrana Ekle** → **Ekle**.
+3. Ana ekranda "Fiil Kartları" simgesi oluşur. Uygulama gibi tam ekran açılır.
+4. Bir kez açıldıktan sonra internetsiz de çalışır.
+
+Android'de: Chrome'da adresi aç → sağ üstteki menü → **Ana ekrana ekle** / **Uygulamayı yükle**.
+
+## Ne yapar?
+
+- 88 sık kullanılan düzensiz fiili, Türkçe anlamlarıyla birlikte kart olarak gösterir.
+- Fiiller kolaydan zora 4 gruba ayrılmıştır:
+  - Grup 1: üç hali aynı olanlar (cut – cut – cut)
+  - Grup 2: 2. ve 3. hali aynı olanlar (buy – bought – bought)
+  - Grup 3: 1. ve 3. hali aynı olanlar (come – came – come)
+  - Grup 4: üç hali farklı olanlar (write – wrote – written)
+- İki çalışma şekli: **Kart çevir** (aklından söyle, kartı çevir, Bildim/Bilmedim) ve **Yazarak cevapla** (2. ve 3. hali yaz, kontrol et).
+- Bilmediğin kart 3 kart sonra tekrar gelir. Tur sonunda zorlandığın fiiller listelenir.
+- "Zorlandıklarım" grubu: yanlış bilinen ve henüz art arda 2 kez doğru bilinmeyen fiiller.
+- Hoparlör simgesi fiilin üç halini sesli okur.
+- İlerleme telefonda saklanır (localStorage). "İlerlemeyi sıfırla" iki kez basılınca siler.
+
+## Kabul edilen alternatif cevaplar
+
+- be → 2. hal: "was", "were" veya "was/were"
+- get → 3. hal: "got" veya "gotten"
+
+## Dosyalar
+
+| Dosya | Görevi |
+| --- | --- |
+| `index.html` | Uygulamanın tamamı (HTML, CSS, JavaScript ve fiil listesi) |
+| `manifest.webmanifest` | Ana ekrana eklenince uygulama adı, simgesi ve renkleri |
+| `sw.js` | Service worker: dosyaları önbelleğe alır, internetsiz çalışmayı sağlar |
+| `apple-touch-icon.png`, `icon-*.png`, `favicon.png` | Uygulama simgeleri |
+| `BENIOKU.md` | Bu dosya |
+
+## Güncelleme yaparken
+
+- `index.html` değiştiğinde `sw.js` içindeki `CACHE` adını bir artır (`fiil-kartlari-v2` gibi). Böylece telefonlar yeni sürümü indirir.
+- Yeni fiil eklemek için `index.html` içindeki `RAW` listesine `grup|1. hal|2. hal|3. hal|Türkçe` biçiminde satır ekle.
+
+## Yapılanlar (sürüm geçmişi)
+
+- **2026-12-11 — İlk sürüm (Claude artifact):** 88 düzensiz fiil, 4 grup, kart çevirme ve yazarak cevaplama modları, tur sonu özeti, zorlanılan fiilleri tekrar çalışma, sesli okuma, klavye kısayolları, ilerleme kaydı.
+- **2026-12-11 — Masaüstü uygulaması:** Claude masaüstü uygulamasından yüklenebilme ve kendi simgesi.
+- **2026-12-11 — Telefon sürümü (bu depo):** GitHub Pages'te yayın, ana ekrana eklenebilir web uygulaması (PWA), "V3" kart simgesi, internetsiz çalışma (service worker), iPhone çentik/alt çubuk boşlukları, dokunmatik ekranda klavye ipuçlarının gizlenmesi. Masaüstüne özel kodlar çıkarıldı.

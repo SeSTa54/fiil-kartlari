@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiil kartları</title>
+<meta name="description" content="İngilizce düzensiz fiillerin 1., 2. ve 3. hallerini çalışmak için bilgi kartı uygulaması.">
+<meta name="theme-color" content="#1f3a9e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiil Kartları">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3a9e,#0b1433);--card:light-dark(#fff,#18203f);--cink:light-dark(#16204a,#eef1ff);--mute:light-dark(#5b6694,#a3acd6);--line:light-dark(#d3ddf6,#283366);--red:#e63946;--acc:#ffd23f;--ok:#1f9d55;--soft:rgba(255,255,255,.13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(16px,4vw,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,4vw,env(safe-area-inset-left))}
+@media (hover:none){.keys{display:none}}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0;color:#dfe5ff;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip,.seg button{background:var(--soft);color:#fff}
+.chip span{opacity:.7;font-size:14px}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:#16204a;font-weight:600}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:13px;background:rgba(0,0,0,.18)}
+</style>
+<div class="wrap">
+<header>
+  <h1>Fiil kartları</h1>
+  <p>Düzensiz fiillerin 2. ve 3. hallerini çalış. 88 fiil, kolaydan zora 4 grup.</p>
+  <div class="bar" id="groups" role="group" aria-label="Grup seç"></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Çalışma şekli">
+      <button type="button" id="mCard" aria-pressed="true">Kart çevir</button>
+      <button type="button" id="mType" aria-pressed="false">Yazarak cevapla</button>
+    </div>
+    <button type="button" class="chip" id="restart">Karıştır, baştan başla</button>  </div>
+</header>
+
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-size:15px;color:#dfe5ff}
+.track{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
+#fill{height:100%;width:0;background:var(--acc);transition:width .3s}
+.card{position:relative;height:clamp(270px,44vh,340px);perspective:1200px;cursor:pointer}
+.inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.card.nt .inner{transition:none}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:14px;color:var(--cink);display:flex;flex-direction:column;overflow:hidden;
+ background:linear-gradient(transparent 54px,var(--red) 54px 56px,transparent 56px) no-repeat,repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px) 0 56px/100% 100% no-repeat,var(--card);
+ box-shadow:0 14px 0 -6px rgba(0,0,0,.2),0 26px 44px rgba(0,0,0,.28)}
+.back{transform:rotateY(180deg)}
+.top{height:56px;flex:none;display:flex;align-items:center;padding:0 20px;font-size:14px;color:var(--mute)}
+.mid{flex:1;display:grid;place-content:center;text-align:center;padding:8px 20px}
+.big{font-size:clamp(40px,10vw,60px);line-height:1.05;font-weight:700}
+.tr{margin:8px 0 0;color:var(--mute);font-size:18px}
+.hint{margin:0;padding:0 20px 16px;text-align:center;font-size:14px;color:var(--mute)}
+.rows{flex:1;display:grid;align-content:center;gap:6px;padding:4px 24px}
+.row{display:grid;grid-template-columns:5.5em 1fr;align-items:baseline}
+.row span{font-size:14px;color:var(--mute)}
+.row b{font-size:clamp(26px,6.5vw,40px);line-height:1.15;font-weight:600}
+.row:first-child b{font-weight:400;color:var(--mute)}
+.r3 b{color:var(--red)}
+.back .tr{padding:0 24px 16px;margin:0;font-size:16px}
+#say{position:absolute;top:6px;right:8px;z-index:2;width:44px;padding:0;background:transparent;color:var(--mute);display:grid;place-items:center}
+#say:hover{color:var(--red)}
+</style>
+<main>
+  <div class="prog"><span id="count">0 / 0</span><div class="track"><div id="fill"></div></div><span id="learned"></span></div>
+
+  <section id="play">
+    <div class="card" id="card" tabindex="0" aria-label="Fiil kartı">
+      <button type="button" id="say" aria-label="Sesli dinle" title="Sesli dinle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <div class="inner">
+        <div class="face front">
+          <div class="top" id="grp"></div>
+          <div class="mid"><b class="big" id="fa"></b><p class="tr" id="ft"></p></div>
+          <p class="hint" id="hint"></p>
+        </div>
+        <div class="face back">
+          <div class="top" id="grp2"></div>
+          <div class="rows">
+            <div class="row"><span>1. hal</span><b id="ba"></b></div>
+            <div class="row"><span>2. hal</span><b id="bb"></b></div>
+            <div class="row r3"><span>3. hal</span><b id="bc"></b></div>
+          </div>
+          <p class="tr" id="bt"></p>
+        </div>
+      </div>
+    </div>
+
+<style>
+.acts{display:flex;gap:10px;margin-top:22px}
+.acts button{flex:1;min-height:52px;font-weight:600;font-size:17px}
+#flipBtn,#next{background:var(--acc);color:#16204a}
+#dont{background:#fff;color:var(--red)}
+#know{background:var(--ok);color:#fff}
+form{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:#dfe5ff}
+input{min-height:50px;border-radius:10px;border:3px solid transparent;padding:0 14px;font-size:18px;background:#fff;color:#16204a}
+input.ok{border-color:var(--ok)}input.bad{border-color:var(--red)}
+form button{grid-column:1/-1;background:var(--acc);color:#16204a;font-weight:600;min-height:52px;font-size:17px}
+#fb{grid-column:1/-1;margin:0;font-size:17px;min-height:1.5em}
+#fb b{color:var(--acc)}
+.keys{margin:14px 0 0;font-size:14px;color:#c9d2f7}
+</style>
+    <div class="acts" id="cardActs">
+      <button type="button" id="flipBtn">Çevir</button>
+      <button type="button" id="dont" hidden>← Bilmedim</button>
+      <button type="button" id="know" hidden>Bildim →</button>
+    </div>
+    <form id="typeForm" hidden autocomplete="off">
+      <label for="in2">2. hal<input id="in2" autocapitalize="off" spellcheck="false"></label>
+      <label for="in3">3. hal<input id="in3" autocapitalize="off" spellcheck="false"></label>
+      <p id="fb" aria-live="polite"></p>
+      <button type="submit" id="check">Kontrol et</button>
+    </form>
+    <p class="keys" id="keys"></p>
+  </section>
+
+<style>
+#done{background:var(--card);color:var(--cink);border-radius:14px;padding:24px;margin-top:4px}
+#done h2{margin:0 0 6px;font-size:clamp(24px,5vw,32px);line-height:1.1}
+#done p{margin:0 0 14px;color:var(--mute)}
+#missList{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}
+#missList li{background:light-dark(#fdecee,#3a1d2b);border-radius:8px;padding:6px 10px;font-size:15px}
+#missList b{color:var(--red)}
+.dacts{display:flex;flex-wrap:wrap;gap:10px}
+.dacts button{font-weight:600}
+#again{background:var(--red);color:#fff}
+#newRound{background:var(--acc);color:#16204a}
+footer{margin-top:28px;font-size:14px;color:#c9d2f7;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#reset{background:transparent;color:#c9d2f7;text-decoration:underline;padding:0 4px}
+</style>
+  <section id="done" hidden>
+    <h2 id="sumT"></h2>
+    <p id="sumP"></p>
+    <ul id="missList"></ul>
+    <div class="dacts">
+      <button type="button" id="again">Zorlandıklarımı tekrar çalış</button>
+      <button type="button" id="newRound">Yeni tur</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Bir fiil art arda 2 kez doğru bilinince "öğrenildi" sayılır. İlerlemen bu cihazda saklanır, internetsiz de çalışır.</span>
+  <button type="button" id="reset">İlerlemeyi sıfırla</button>
+</footer>
+</div>
+
+<script>
+{
+const RAW=`1|cut|cut|cut|kesmek
+1|put|put|put|koymak
+1|let|let|let|izin vermek
+1|hit|hit|hit|vurmak
+1|cost|cost|cost|mal olmak, tutmak (fiyat)
+1|hurt|hurt|hurt|acıtmak, incitmek
+1|shut|shut|shut|kapatmak
+1|set|set|set|kurmak, ayarlamak
+1|quit|quit|quit|bırakmak (işi, alışkanlığı)
+1|spread|spread|spread|yaymak
+1|bet|bet|bet|bahse girmek
+1|read|read|read|okumak
+2|buy|bought|bought|satın almak
+2|bring|brought|brought|getirmek
+2|think|thought|thought|düşünmek
+2|fight|fought|fought|kavga etmek, savaşmak
+2|catch|caught|caught|yakalamak
+2|teach|taught|taught|öğretmek
+2|send|sent|sent|göndermek
+2|spend|spent|spent|harcamak
+2|lend|lent|lent|ödünç vermek
+2|build|built|built|inşa etmek
+2|keep|kept|kept|tutmak, saklamak
+2|sleep|slept|slept|uyumak
+2|feel|felt|felt|hissetmek
+2|leave|left|left|ayrılmak, bırakmak
+2|meet|met|met|tanışmak, buluşmak
+2|lose|lost|lost|kaybetmek
+2|mean|meant|meant|anlamına gelmek
+2|hear|heard|heard|duymak
+2|make|made|made|yapmak
+2|have|had|had|sahip olmak
+2|say|said|said|söylemek
+2|pay|paid|paid|ödemek
+2|sell|sold|sold|satmak
+2|tell|told|told|anlatmak, söylemek
+2|hold|held|held|tutmak (elde)
+2|find|found|found|bulmak
+2|sit|sat|sat|oturmak
+2|stand|stood|stood|ayakta durmak
+2|understand|understood|understood|anlamak
+2|get|got|got|almak, elde etmek
+2|win|won|won|kazanmak
+2|feed|fed|fed|beslemek
+2|lead|led|led|yönetmek, önderlik etmek
+2|light|lit|lit|yakmak (ışık, ateş)
+2|hang|hung|hung|asmak
+2|dig|dug|dug|kazmak
+2|stick|stuck|stuck|yapıştırmak
+3|come|came|come|gelmek
+3|become|became|become|olmak, haline gelmek
+3|run|ran|run|koşmak
+4|begin|began|begun|başlamak
+4|drink|drank|drunk|içmek
+4|swim|swam|swum|yüzmek
+4|sing|sang|sung|şarkı söylemek
+4|ring|rang|rung|çalmak (zil, telefon)
+4|sink|sank|sunk|batmak
+4|be|was / were|been|olmak
+4|do|did|done|yapmak
+4|go|went|gone|gitmek
+4|see|saw|seen|görmek
+4|eat|ate|eaten|yemek
+4|give|gave|given|vermek
+4|forgive|forgave|forgiven|affetmek
+4|take|took|taken|almak
+4|shake|shook|shaken|sallamak
+4|write|wrote|written|yazmak
+4|drive|drove|driven|araba sürmek
+4|ride|rode|ridden|binmek, sürmek (bisiklet, at)
+4|rise|rose|risen|yükselmek
+4|hide|hid|hidden|saklamak, saklanmak
+4|bite|bit|bitten|ısırmak
+4|speak|spoke|spoken|konuşmak
+4|break|broke|broken|kırmak
+4|choose|chose|chosen|seçmek
+4|wake|woke|woken|uyanmak
+4|steal|stole|stolen|çalmak (hırsızlık)
+4|forget|forgot|forgotten|unutmak
+4|know|knew|known|bilmek
+4|grow|grew|grown|büyümek, yetiştirmek
+4|throw|threw|thrown|fırlatmak
+4|blow|blew|blown|esmek, üflemek
+4|fly|flew|flown|uçmak
+4|draw|drew|drawn|çizmek
+4|show|showed|shown|göstermek
+4|wear|wore|worn|giymek
+4|fall|fell|fallen|düşmek`;
+const V=RAW.trim().split('\n').map(l=>{const[g,a,b,c,t]=l.split('|');return{g:+g,a,b,c,t}});
+const ALT={get:{c:['gotten']}};
+const NAMES={1:'Grup 1 · üç hali aynı',2:'Grup 2 · 2. ve 3. hali aynı',3:'Grup 3 · 1. ve 3. hali aynı',4:'Grup 4 · üç hali farklı'};
+const GROUPS=[['all','Hepsi'],['1','Grup 1'],['2','Grup 2'],['3','Grup 3'],['4','Grup 4'],['hard','Zorlandıklarım']];
+const K='fiilkart.v1';
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const st={mode:'card',group:'all',queue:[],total:0,known:0,missed:new Set(),flipped:false,checked:false,lastOk:false};
+
+const isHard=v=>{const s=S[v.a];return !!s&&s.w>0&&s.k<2};
+const pick=g=>g==='all'?V:g==='hard'?V.filter(isHard):V.filter(v=>v.g===+g);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function chips(){
+  $('groups').innerHTML=GROUPS.map(([k,n])=>`<button type="button" class="chip" data-g="${k}" aria-pressed="${st.group===k}">${n} <span>${pick(k).length}</span></button>`).join('');
+}
+function stats(){
+  const n=V.filter(v=>S[v.a]&&S[v.a].k>=2).length;
+  $('learned').textContent=`Öğrenilen: ${n} / ${V.length}`;
+}
+function progress(){
+  $('count').textContent=`${st.known} / ${st.total}`;
+  $('fill').style.width=(st.total?st.known/st.total*100:0)+'%';
+}
+function start(list){
+  const l=list||pick(st.group);
+  st.queue=shuffle(l.slice());st.total=l.length;st.known=0;st.missed=new Set();
+  show();
+}
+function unflip(){
+  const c=$('card');c.classList.add('nt');c.classList.remove('flip');void c.offsetWidth;c.classList.remove('nt');
+}
+function show(){
+  chips();stats();progress();
+  const cur=st.queue[0];
+  st.flipped=false;st.checked=false;unflip();
+  if(!cur){summary();return}
+  $('play').hidden=false;$('done').hidden=true;
+  $('fa').textContent=cur.a;$('ft').textContent=cur.t;
+  $('ba').textContent=cur.a;$('bb').textContent=cur.b;$('bc').textContent=cur.c;$('bt').textContent=cur.t;
+  $('grp').textContent=$('grp2').textContent=NAMES[cur.g];
+  const card=st.mode==='card';
+  $('cardActs').hidden=!card;$('typeForm').hidden=card;
+  $('flipBtn').hidden=false;$('dont').hidden=true;$('know').hidden=true;
+  $('hint').textContent=card?'Cevabı aklından söyle, sonra karta dokun ya da Boşluk tuşuna bas':'Aşağıya 2. ve 3. halini yaz';
+  $('keys').textContent=card?'Klavye: Boşluk = çevir · ← bilmedim · → bildim':'Klavye: Enter = kontrol et, tekrar Enter = sonraki kart';
+  if(!card){
+    for(const i of [$('in2'),$('in3')]){i.value='';i.className='';i.disabled=false}
+    $('fb').textContent='';$('check').textContent='Kontrol et';
+    $('in2').focus({preventScroll:true});
+  }
+}
+function flip(){
+  if(st.mode!=='card'||st.flipped||!st.queue[0])return;
+  st.flipped=true;$('card').classList.add('flip');
+  $('flipBtn').hidden=true;$('dont').hidden=false;$('know').hidden=false;
+}
+function rec(v,ok){
+  const s=S[v.a]||(S[v.a]={r:0,w:0,k:0});
+  if(ok){s.r++;s.k++}else{s.w++;s.k=0}
+  save();
+}
+function mark(ok){
+  const cur=st.queue.shift();if(!cur)return;
+  rec(cur,ok);
+  if(ok)st.known++;
+  else{st.missed.add(cur);st.queue.splice(Math.min(3,st.queue.length),0,cur)}
+  show();
+}
+function summary(){
+  $('play').hidden=true;$('done').hidden=false;
+  const m=[...st.missed];
+  if(!st.total){
+    $('sumT').textContent='Burada henüz fiil yok';
+    $('sumP').textContent='Zorlandığın fiiller burada toplanır. Biraz çalıştıktan sonra tekrar bak.';
+    $('missList').innerHTML='';$('again').hidden=true;$('newRound').textContent='Tüm fiillerle başla';
+    return;
+  }
+  $('sumT').textContent=`Tur bitti: ${st.total-m.length} / ${st.total} ilk seferde doğru`;
+  $('sumP').textContent=m.length?'Zorlandığın fiiller:':'Hepsini ilk seferde bildin. Harika!';
+  $('missList').innerHTML=m.map(v=>`<li>${v.a} · ${v.b} · <b>${v.c}</b></li>`).join('');
+  $('again').hidden=!m.length;$('newRound').textContent='Yeni tur';
+}
+const norm=s=>s.toLowerCase().replace(/\s+/g,'');
+function right(v,k,val){
+  const x=norm(val);if(!x)return false;
+  const opts=v[k].split('/').map(norm).concat((ALT[v.a]?.[k]||[]).map(norm));
+  return opts.includes(x)||x===opts.slice(0,v[k].split('/').length).join('/');
+}
+function speak(){
+  const v=st.queue[0];if(!v)return;
+  try{
+    const u=new SpeechSynthesisUtterance(`${v.a}. ${v.b.replace(' / ',', ')}. ${v.c}.`);
+    u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+function setMode(m){
+  st.mode=m;$('mCard').setAttribute('aria-pressed',m==='card');$('mType').setAttribute('aria-pressed',m==='type');
+  show();
+}
+
+if(!('speechSynthesis' in window))$('say').hidden=true;
+$('groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.group=b.dataset.g;start()});
+$('mCard').addEventListener('click',()=>setMode('card'));
+$('mType').addEventListener('click',()=>setMode('type'));
+$('restart').addEventListener('click',()=>start());
+$('card').addEventListener('click',flip);
+$('flipBtn').addEventListener('click',flip);
+$('know').addEventListener('click',()=>mark(true));
+$('dont').addEventListener('click',()=>mark(false));
+$('say').addEventListener('click',e=>{e.stopPropagation();speak()});
+$('again').addEventListener('click',()=>start([...st.missed]));
+$('newRound').addEventListener('click',()=>{if(!st.total)st.group='all';start()});
+$('typeForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=st.queue[0];if(!v)return;
+  if(st.checked){mark(st.lastOk);return}
+  const a=right(v,'b',$('in2').value),b=right(v,'c',$('in3').value);
+  $('in2').className=a?'ok':'bad';$('in3').className=b?'ok':'bad';
+  st.lastOk=a&&b;st.checked=true;
+  $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':'Doğrusu: <b></b>';
+  if(!st.lastOk)$('fb').querySelector('b').textContent=`${v.b} – ${v.c}`;
+  $('card').classList.add('flip');
+  $('check').textContent='Sonraki kart';$('check').focus({preventScroll:true});
+});
+document.addEventListener('keydown',e=>{
+  if(st.mode!=='card'||$('play').hidden)return;
+  if(e.target.closest('input'))return;
+  const free=e.target===document.body||e.target.id==='card';
+  if((e.key===' '||e.key==='Enter')&&free&&!st.flipped){e.preventDefault();flip()}
+  else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
+  else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
+});
+let armed=false;
+$('reset').addEventListener('click',()=>{
+  if(!armed){armed=true;$('reset').textContent='Emin misin? Silmek için tekrar bas';setTimeout(()=>{armed=false;$('reset').textContent='İlerlemeyi sıfırla'},4000);return}
+  armed=false;S={};save();$('reset').textContent='İlerlemeyi sıfırla';start();
+});
+start();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+
+</body>
+</html>
