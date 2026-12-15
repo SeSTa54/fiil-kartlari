@@ -30,6 +30,9 @@
 :root[data-night=sepia]{--bg:#1c1813;--card:#26201a;--cink:#e3d3b8;--mute:#a08f75;--line:#362e25;--red:#cf7f63;--acc:#d9a24e;--ok:#8aa36a;--soft:rgba(227,211,184,.07);--fg:#e3d3b8;--sub:#b8a688;--sub2:#94846a;--on:#1c1813;--inbg:#2f2820;--btnw:#2f2820}
 :root[data-night=navy]{--bg:#0e1420;--card:#172033;--cink:#d6deeb;--mute:#8c98ad;--line:#243049;--red:#e08a80;--acc:#e3b65f;--ok:#7fb38a;--soft:rgba(214,222,235,.07);--fg:#d6deeb;--sub:#a9b4c6;--sub2:#8591a6;--on:#0e1420;--inbg:#1d2840;--btnw:#1d2840}
 :root[data-night=black]{--bg:#000;--card:#0e0e0e;--cink:#c8c8c8;--mute:#8a8a8a;--line:#222;--red:#d0806f;--acc:#c9a35c;--ok:#7ea877;--soft:rgba(200,200,200,.07);--fg:#c8c8c8;--sub:#a0a0a0;--sub2:#7c7c7c;--on:#000;--inbg:#161616;--btnw:#161616}
+:root[data-night=nord]{--bg:#2e3440;--card:#3b4252;--cink:#e5e9f0;--mute:#a3abbc;--line:#434c5e;--red:#d08770;--acc:#88c0d0;--ok:#a3be8c;--soft:rgba(229,233,240,.07);--fg:#e5e9f0;--sub:#c3cad6;--sub2:#97a0b2;--on:#2e3440;--inbg:#434c5e;--btnw:#434c5e}
+:root[data-night=solar]{--bg:#002b36;--card:#073642;--cink:#d0d6c8;--mute:#93a1a1;--line:#0d4250;--red:#dc6b55;--acc:#b58900;--ok:#859900;--soft:rgba(208,214,200,.07);--fg:#d0d6c8;--sub:#a5b0ad;--sub2:#839496;--on:#002b36;--inbg:#0b3e4b;--btnw:#0b3e4b}
+:root[data-night=gruv]{--bg:#1d2021;--card:#282828;--cink:#ebdbb2;--mute:#a89984;--line:#3c3836;--red:#fb4934;--acc:#fabd2f;--ok:#b8bb26;--soft:rgba(235,219,178,.07);--fg:#ebdbb2;--sub:#bdae93;--sub2:#928374;--on:#1d2021;--inbg:#32302f;--btnw:#32302f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -59,7 +62,7 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
   <div class="ctl">
     <select id="grpSel" aria-label="Grup"></select>
     <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option></select>
-    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option></select>
+    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord (soğuk mavi-gri)</option><option value="solar">Solarized (koyu petrol)</option><option value="gruv">Gruvbox (sıcak retro)</option></select>
     <button type="button" id="restart" title="Karıştır, baştan başla" aria-label="Karıştır, baştan başla">↻</button>
   </div>
 </header>
@@ -460,7 +463,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
   else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
 });
-const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000'};
+const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000',nord:'#2e3440',solar:'#002b36',gruv:'#1d2021'};
 function setTheme(t,keep){
   const r=document.documentElement;
   if(t==='day')delete r.dataset.night;else r.dataset.night=t==='gray'?'':t;
