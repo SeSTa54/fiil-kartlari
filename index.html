@@ -56,7 +56,6 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 .ctl select{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:10px;padding:0 30px 0 12px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer}
 .ctl select option{color:#16204a;background:#fff}
 .rb{min-height:40px;border-radius:10px;background:var(--soft);color:var(--fg);padding:0 12px;margin-left:auto}
-#resBtn+#restart{margin-left:0}
 #res{background:var(--card);color:var(--cink);border-radius:14px;padding:20px;margin-top:16px}
 #res h2{margin:0 0 4px;font-size:24px}
 #res .sum{color:var(--mute);margin:0 0 12px}
@@ -76,9 +75,9 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
   <div class="ctl">
     <select id="grpSel" aria-label="Grup"></select>
     <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option><option value="rev">Türkçeden</option></select>
-    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord</option><option value="solar">Solarized</option><option value="gruv">Gruvbox</option></select>
+
     <button type="button" id="resBtn" class="rb">Sonuçlar</button>
-    <button type="button" id="restart" title="Karıştır, baştan başla" aria-label="Karıştır, baştan başla">↻</button>
+
   </div>
 </header>
 
@@ -191,7 +190,9 @@ input:disabled{opacity:1;-webkit-text-fill-color:var(--on)}
 #newRound{background:var(--acc);color:var(--on)}
 footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .vsel{display:flex;align-items:center;gap:8px;color:var(--sub2);font-size:14px}
-#goal,#voice{font:inherit;font-size:16px;min-height:44px;max-width:260px;border-radius:10px;border:0;padding:0 10px;background:var(--soft);color:var(--fg)}
+footer #restart{width:auto;margin-left:0;font-size:14px;white-space:nowrap;background:transparent;color:var(--sub2);text-decoration:underline}
+#lnk,.lnk{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
+#themeSel.fsel,#goal,#voice{font:inherit;font-size:16px;min-height:44px;max-width:260px;border-radius:10px;border:0;padding:0 10px;background:var(--soft);color:var(--fg)}
 #voice option{color:#16204a;background:#fff}
 #reset{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
 </style>
@@ -220,6 +221,8 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
 <footer>
   <span>Bir fiil art arda 2 kez doğru bilinince "öğrenildi" sayılır. İlerlemen bu cihazda saklanır, internetsiz de çalışır.</span>
   <label class="vsel" for="voice">Ses <select id="voice"></select></label>
+  <label class="vsel" for="themeSel">Tema <select id="themeSel" class="fsel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord</option><option value="solar">Solarized</option><option value="gruv">Gruvbox</option></select></label>
+  <button type="button" id="restart" class="lnk">Karıştır, baştan başla</button>
   <label class="vsel" for="goal">Günlük hedef <select id="goal"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
   <label class="vsel" for="autoSay"><input type="checkbox" id="autoSay" style="min-height:0;width:18px;height:18px"> Otomatik seslendir</label>
   <button type="button" id="reset">İlerlemeyi sıfırla</button>
@@ -510,7 +513,8 @@ const PATS={
   pSHORT:['Kalıp: ses kısalır','keep sleep feel meet mean lead feed light hold leave'],
   pEN:['Kalıp: 3. hal -en','eat give forgive take shake write drive ride rise hide bite speak break choose wake steal forget fall']
 };
-const GROUPS=[['due','Bugünün tekrarı'],['hard','Zorlandıklarım'],['all','Hepsi'],['set1','Set 1'],['set2','Set 2 · yeni'],['1','Grup 1 · üç hali aynı'],['2','Grup 2 · 2. ve 3. aynı'],['3','Grup 3 · 1. ve 3. aynı'],['4','Grup 4 · üç hali farklı'],...Object.entries(PATS).map(([k,[n]])=>[k,n])];
+const GROUPS=[['due','Bugünün tekrarı'],['hard','Zorlandıklarım'],['set1','Set 1'],['set2','Set 2'],['all','Hepsi']];
+const PGROUPS=Object.entries(PATS).map(([k,[n]])=>[k,n.replace('Kalıp: ','')]);
 const DAYS=[0,1,3,7,14,30];
 const K='fiilkart.v1';
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -524,7 +528,8 @@ const pick=g=>g==='all'?V:g==='set1'?V.filter(v=>v.s===1):g==='set2'?V.filter(v=
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function chips(){
-  $('grpSel').innerHTML=GROUPS.map(([k,n])=>`<option value="${k}"${st.group===k?' selected':''}>${n} (${pick(k).length})</option>`).join('');
+  const o=([k,n])=>`<option value="${k}"${st.group===k?' selected':''}>${n} (${pick(k).length})</option>`;
+  $('grpSel').innerHTML=GROUPS.map(o).join('')+'<optgroup label="Kalıba göre">'+PGROUPS.map(o).join('')+'</optgroup>';
 }
 function stats(){
   const n=V.filter(v=>S[v.a]&&S[v.a].k>=2).length;
