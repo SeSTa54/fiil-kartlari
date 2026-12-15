@@ -73,7 +73,7 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 <header>
   <h1>Fiil kartları</h1>
   <div class="ctl">
-    <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option><option value="rev">Türkçeden</option></select>
+    <select id="modeSel" aria-label="Çalışma şekli"><option value="type">Yazarak</option><option value="card">Kart çevir</option><option value="rev">Türkçeden</option></select>
 
     <button type="button" id="resBtn" class="rb">Sonuçlar</button>
 
@@ -519,7 +519,7 @@ const K='fiilkart.v1';
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
-const st={mode:'card',group:'all',queue:[],total:0,known:0,missed:new Set(),flipped:false,checked:false,lastOk:false};
+const st={mode:(()=>{try{return localStorage.getItem('fiilkart.mode')||'type'}catch(e){return'type'}})(),group:'all',queue:[],total:0,known:0,missed:new Set(),flipped:false,checked:false,lastOk:false};
 
 const isHard=v=>{const s=S[v.a];return !!s&&s.w>0&&s.k<2};
 const isDue=v=>{const s=S[v.a];return !!s&&(s.d||0)<=Date.now()&&!(s.k>=5&&!s.d)};
@@ -669,7 +669,7 @@ if('speechSynthesis' in window){
   $('voice').addEventListener('change',e=>{try{localStorage.setItem(VK,e.target.value)}catch(_){}speak()});
 }else $('voice').parentElement.hidden=true;
 function setMode(m){
-  st.mode=m;$('modeSel').value=m;
+  st.mode=m;$('modeSel').value=m;try{localStorage.setItem('fiilkart.mode',m)}catch(e){}
   show();
 }
 
@@ -782,6 +782,7 @@ $('reset').addEventListener('click',()=>{
   if(!armed){armed=true;$('reset').textContent='Emin misin? Silmek için tekrar bas';setTimeout(()=>{armed=false;$('reset').textContent='İlerlemeyi sıfırla'},4000);return}
   armed=false;S={};save();$('reset').textContent='İlerlemeyi sıfırla';start();
 });
+$('modeSel').value=st.mode;
 start();
 try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
