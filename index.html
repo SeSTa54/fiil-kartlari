@@ -65,6 +65,8 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 #res td.w{color:var(--red)}#res td.x{color:var(--mute)}
 #res .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 #res .acts button{background:var(--soft);color:var(--fg)}
+.bk{margin-top:16px}.bk summary{cursor:pointer;color:var(--mute);min-height:32px}
+#bkTxt{width:100%;font:13px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--inbg);color:var(--cink);padding:8px}
 #restart{min-height:40px;width:40px;padding:0;border-radius:10px;background:var(--soft);color:var(--fg);font-size:18px;margin-left:auto}
 </style>
 <div class="wrap">
@@ -190,6 +192,11 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
     <p class="sum" id="resSum"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Fiil</th><th>Doğru</th><th>Yanlış</th><th>Yanlış yazdıkların</th></tr></thead><tbody id="resBody"></tbody></table></div>
     <div class="acts"><button type="button" id="resCopy">Kopyala (Claude'a yapıştırmak için)</button><button type="button" id="resClose">Kapat</button></div>
+    <details class="bk"><summary>Yedekle / başka cihaza taşı</summary>
+      <p class="sum">İlerlemeni diğer sürüme (GitHub ↔ Claude masaüstü) taşımak için: burada "Yedeği kopyala"ya bas, diğer sürümde bu kutuya yapıştırıp "Yedeği yükle"ye bas.</p>
+      <textarea id="bkTxt" rows="3" spellcheck="false" placeholder="Yedeği buraya yapıştır"></textarea>
+      <div class="acts"><button type="button" id="bkCopy">Yedeği kopyala</button><button type="button" id="bkLoad">Yedeği yükle</button></div>
+    </details>
   </section>
   <section id="done" hidden>
     <h2 id="sumT"></h2>
@@ -303,7 +310,17 @@ const RAW=`1|cut|cut|cut|kesmek
 const V=RAW.trim().split('\n').map(l=>{const[g,a,b,c,t]=l.split('|');return{g:+g,a,b,c,t}});
 const ALT={get:{c:['gotten']}};
 const NAMES={1:'Grup 1 · üç hali aynı',2:'Grup 2 · 2. ve 3. hali aynı',3:'Grup 3 · 1. ve 3. hali aynı',4:'Grup 4 · üç hali farklı'};
-const GROUPS=[['all','Hepsi'],['1','Grup 1'],['2','Grup 2'],['3','Grup 3'],['4','Grup 4'],['hard','Zorlandıklarım']];
+const PATS={
+  pDay:['Günlük fiiller','be do have make get go say see take give know come find tell think'],
+  pIAU:['Kalıp: i → a → u','begin drink swim sing ring sink'],
+  pEW:['Kalıp: -ew → -own','know grow throw blow fly draw show'],
+  pOUGHT:['Kalıp: -ought / -aught','buy bring think fight catch teach'],
+  pT:['Kalıp: -d → -t','send spend lend build'],
+  pSHORT:['Kalıp: ses kısalır','keep sleep feel meet mean lead feed light hold leave'],
+  pEN:['Kalıp: 3. hal -en','eat give forgive take shake write drive ride rise hide bite speak break choose wake steal forget fall']
+};
+const GROUPS=[['due','Bugünün tekrarı'],['hard','Zorlandıklarım'],['all','Hepsi'],['1','Grup 1 · üç hali aynı'],['2','Grup 2 · 2. ve 3. aynı'],['3','Grup 3 · 1. ve 3. aynı'],['4','Grup 4 · üç hali farklı'],...Object.entries(PATS).map(([k,[n]])=>[k,n])];
+const DAYS=[0,1,3,7,14,30];
 const K='fiilkart.v1';
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -311,7 +328,8 @@ const $=id=>document.getElementById(id);
 const st={mode:'card',group:'all',queue:[],total:0,known:0,missed:new Set(),flipped:false,checked:false,lastOk:false};
 
 const isHard=v=>{const s=S[v.a];return !!s&&s.w>0&&s.k<2};
-const pick=g=>g==='all'?V:g==='hard'?V.filter(isHard):V.filter(v=>v.g===+g);
+const isDue=v=>{const s=S[v.a];return !!s&&(s.d||0)<=Date.now()&&!(s.k>=5&&!s.d)};
+const pick=g=>g==='all'?V:g==='hard'?V.filter(isHard):g==='due'?V.filter(isDue):PATS[g]?PATS[g][1].split(' ').map(a=>V.find(v=>v.a===a)).filter(Boolean):V.filter(v=>v.g===+g);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function chips(){
@@ -363,6 +381,8 @@ function flip(){
 function rec(v,ok){
   const s=S[v.a]||(S[v.a]={r:0,w:0,k:0});
   if(ok){s.r++;s.k++}else{s.w++;s.k=0}
+  // Aralıklı tekrar: doğru bildikçe bir sonraki tekrar 1, 3, 7, 14, 30 gün sonra
+  s.d=Date.now()+DAYS[Math.min(s.k,5)]*864e5-36e5;
   save();
 }
 function mark(ok){
@@ -463,6 +483,7 @@ function check(giveUp){
   if(!giveUp&&!(a&&b)){const s0=S[v.a]||(S[v.a]={r:0,w:0,k:0});(s0.x=s0.x||[]).push($('in2').value.trim().slice(0,40));s0.x=s0.x.slice(-5);save()}
   st.lastOk=a&&b;st.checked=true;if(autoOn())speak();
   $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':(a||b?'Biri doğru, biri yanlış.':(giveUp?'Bu kart tekrar gelecek.':'İkisi de yanlış, bu kart tekrar gelecek.'));
+  if(!st.lastOk&&!giveUp&&t.some(x=>/ed$/i.test(x))&&!/ed$/.test(v.b+v.c))$('fb').append(' İpucu: düzensiz fiiller -ed almaz.');
   $('card').classList.add('flip');
   $('check').textContent='Sonraki kart →';$('check').focus({preventScroll:true});
 }
@@ -511,6 +532,12 @@ $('resCopy').addEventListener('click',()=>{
   const txt=`Fiil kartları sonuçlarım (${new Date().toLocaleDateString('tr-TR')}): ${tr} doğru, ${tw} yanlış, öğrenilen ${learned}/${V.length}\n`+rows.map(({v,s})=>`${v.a}-${v.b}-${v.c}: ${s.r} doğru, ${s.w} yanlış${s.x&&s.x.length?' | yanlış yazdıkları: '+s.x.join(', '):''}`).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{$('resCopy').textContent='Kopyalandı ✓'},()=>{$('resCopy').textContent='Kopyalanamadı'});
 });
+$('bkCopy').addEventListener('click',()=>{const t=JSON.stringify({fiilkart:1,S});$('bkTxt').value=t;navigator.clipboard.writeText(t).then(()=>{$('bkCopy').textContent='Kopyalandı ✓'},()=>{$('bkTxt').select();$('bkCopy').textContent='Kutudan kopyala'})});
+$('bkLoad').addEventListener('click',()=>{
+  try{const o=JSON.parse($('bkTxt').value);if(!o||o.fiilkart!==1||typeof o.S!=='object')throw 0;
+    for(const [a,x] of Object.entries(o.S)){const c=S[a];if(!c||(x.r+x.w)>(c.r+c.w))S[a]=x}
+    save();$('bkLoad').textContent='Yüklendi ✓';showRes()}catch(e){$('bkLoad').textContent='Geçersiz yedek'}
+});
 function autoOn(){try{return localStorage.getItem('fiilkart.auto')!=='0'}catch(e){return true}}
 {const c=$('autoSay');c.checked=autoOn();c.addEventListener('change',()=>{try{localStorage.setItem('fiilkart.auto',c.checked?'1':'0')}catch(e){}})}
 const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000',nord:'#2e3440',solar:'#002b36',gruv:'#1d2021'};
@@ -528,7 +555,7 @@ $('reset').addEventListener('click',()=>{
   if(!armed){armed=true;$('reset').textContent='Emin misin? Silmek için tekrar bas';setTimeout(()=>{armed=false;$('reset').textContent='İlerlemeyi sıfırla'},4000);return}
   armed=false;S={};save();$('reset').textContent='İlerlemeyi sıfırla';start();
 });
-start();
+st.group=pick("due").length?"due":"all";start();
 try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
