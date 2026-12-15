@@ -120,6 +120,10 @@ input.ok{border-color:var(--ok)}input.bad{border-color:var(--red)}
 form button{grid-column:1/-1;background:var(--acc);color:#16204a;font-weight:600;min-height:52px;font-size:17px}
 #fb{grid-column:1/-1;margin:0;font-size:17px;min-height:1.5em}
 #fb b{color:var(--acc)}
+.cor{min-height:1.3em;color:var(--acc);font-size:15px}
+input:disabled{opacity:1;-webkit-text-fill-color:#16204a}
+#idk{grid-column:1/-1;background:var(--soft);color:#fff;min-height:44px;font-weight:400}
+#idk[hidden]{display:none}
 .keys{margin:14px 0 0;font-size:14px;color:#c9d2f7}
 </style>
     <div class="acts" id="cardActs">
@@ -128,9 +132,10 @@ form button{grid-column:1/-1;background:var(--acc);color:#16204a;font-weight:600
       <button type="button" id="know" hidden>Bildim →</button>
     </div>
     <form id="typeForm" hidden autocomplete="off">
-      <label for="in2">2. hal<input id="in2" autocapitalize="off" spellcheck="false"></label>
-      <label for="in3">3. hal<input id="in3" autocapitalize="off" spellcheck="false"></label>
+      <label for="in2">2. hal<input id="in2" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next"><small class="cor" id="c2"></small></label>
+      <label for="in3">3. hal<input id="in3" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><small class="cor" id="c3"></small></label>
       <p id="fb" aria-live="polite"></p>
+      <button type="button" id="idk">Bilmiyorum, göster</button>
       <button type="submit" id="check">Kontrol et</button>
     </form>
     <p class="keys" id="keys"></p>
@@ -303,9 +308,10 @@ function show(){
   $('cardActs').hidden=!card;$('typeForm').hidden=card;
   $('flipBtn').hidden=false;$('dont').hidden=true;$('know').hidden=true;
   $('hint').textContent=card?'Cevabı aklından söyle, sonra karta dokun ya da Boşluk tuşuna bas':'Aşağıya 2. ve 3. halini yaz';
-  $('keys').textContent=card?'Klavye: Boşluk = çevir · ← bilmedim · → bildim':'Klavye: Enter = kontrol et, tekrar Enter = sonraki kart';
+  $('keys').textContent=card?'Klavye: Boşluk = çevir · ← bilmedim · → bildim':'Klavye: Enter = sonraki kutu / kontrol et / sonraki kart · Esc = bilmiyorum';
   if(!card){
     for(const i of [$('in2'),$('in3')]){i.value='';i.className='';i.disabled=false}
+    $('c2').textContent=$('c3').textContent='';$('idk').hidden=false;
     $('fb').textContent='';$('check').textContent='Kontrol et';
     $('in2').focus({preventScroll:true});
   }
@@ -341,7 +347,7 @@ function summary(){
   $('missList').innerHTML=m.map(v=>`<li>${v.a} · ${v.b} · <b>${v.c}</b></li>`).join('');
   $('again').hidden=!m.length;$('newRound').textContent='Yeni tur';
 }
-const norm=s=>s.toLowerCase().replace(/\s+/g,'');
+const norm=s=>s.toLowerCase().replace(/ı/g,'i').replace(/[\s.,;!?'"]+/g,'');
 function right(v,k,val){
   const x=norm(val);if(!x)return false;
   const opts=v[k].split('/').map(norm).concat((ALT[v.a]?.[k]||[]).map(norm));
@@ -371,18 +377,28 @@ $('dont').addEventListener('click',()=>mark(false));
 $('say').addEventListener('click',e=>{e.stopPropagation();speak()});
 $('again').addEventListener('click',()=>start([...st.missed]));
 $('newRound').addEventListener('click',()=>{if(!st.total)st.group='all';start()});
+function check(giveUp){
+  const v=st.queue[0];if(!v||st.checked)return;
+  const a=!giveUp&&right(v,'b',$('in2').value),b=!giveUp&&right(v,'c',$('in3').value);
+  $('in2').className=a?'ok':'bad';$('in3').className=b?'ok':'bad';
+  $('c2').textContent=a?'':'Doğrusu: '+v.b;$('c3').textContent=b?'':'Doğrusu: '+v.c;
+  $('in2').disabled=$('in3').disabled=true;$('idk').hidden=true;
+  st.lastOk=a&&b;st.checked=true;
+  $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':(a||b?'Biri doğru, biri yanlış.':(giveUp?'Bu kart tekrar gelecek.':'İkisi de yanlış, bu kart tekrar gelecek.'));
+  $('card').classList.add('flip');
+  $('check').textContent='Sonraki kart →';$('check').focus({preventScroll:true});
+}
 $('typeForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const v=st.queue[0];if(!v)return;
+  if(!st.queue[0])return;
   if(st.checked){mark(st.lastOk);return}
-  const a=right(v,'b',$('in2').value),b=right(v,'c',$('in3').value);
-  $('in2').className=a?'ok':'bad';$('in3').className=b?'ok':'bad';
-  st.lastOk=a&&b;st.checked=true;
-  $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':'Doğrusu: <b></b>';
-  if(!st.lastOk)$('fb').querySelector('b').textContent=`${v.b} – ${v.c}`;
-  $('card').classList.add('flip');
-  $('check').textContent='Sonraki kart';$('check').focus({preventScroll:true});
+  if(!$('in2').value.trim()){$('in2').focus();return}
+  if(!$('in3').value.trim()){$('in3').focus();return}
+  check(false);
 });
+$('in2').addEventListener('keydown',e=>{if(e.key==='Enter'&&!st.checked&&$('in2').value.trim()&&!$('in3').value.trim()){e.preventDefault();$('in3').focus()}});
+$('idk').addEventListener('click',()=>check(true));
+document.addEventListener('keydown',e=>{if(st.mode==='type'&&e.key==='Escape'&&!st.checked){e.preventDefault();check(true)}});
 document.addEventListener('keydown',e=>{
   if(st.mode!=='card'||$('play').hidden)return;
   if(e.target.closest('input'))return;
