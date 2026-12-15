@@ -6,7 +6,7 @@
 <title>Fiil kartları</title>
 <meta name="description" content="İngilizce düzensiz fiillerin 1., 2. ve 3. hallerini çalışmak için bilgi kartı uygulaması.">
 <meta name="theme-color" content="#1f3a9e">
-<script>try{const n=localStorage.getItem("fiilkart.night");if(n==="1"||(n===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.night=""}catch(e){}</script>
+<script>try{let t=localStorage.getItem("fiilkart.theme");const n=localStorage.getItem("fiilkart.night");if(!t)t=n==="1"?"gray":n==="0"?"day":(matchMedia("(prefers-color-scheme: dark)").matches?"gray":"");if(t&&t!=="day")document.documentElement.dataset.night=t==="gray"?"":t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiil Kartları">
@@ -24,13 +24,15 @@
 :root[data-night] .top{border-bottom:1px solid var(--line)}
 :root[data-night] input,:root[data-night] input:disabled{color:var(--cink);-webkit-text-fill-color:var(--cink);background:var(--inbg);border-color:#3a3632;caret-color:var(--acc)}
 :root[data-night] input.ok{border-color:var(--ok)}:root[data-night] input.bad{border-color:var(--red)}
-:root[data-night] .chip,:root[data-night] .seg button{border:1px solid var(--line)}
-:root[data-night] .chip[aria-pressed=true],:root[data-night] .seg button[aria-pressed=true]{border-color:var(--acc)}
 :root[data-night] .track{background:var(--line)}
+:root[data-night] #flipBtn,:root[data-night] form button[type=submit],:root[data-night] #newRound{background:transparent;color:var(--acc);border:1px solid var(--acc)}
 :root[data-night] :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#night{background:var(--soft);color:var(--fg)}
+:root[data-night=sepia]{--bg:#1c1813;--card:#26201a;--cink:#e3d3b8;--mute:#a08f75;--line:#362e25;--red:#cf7f63;--acc:#d9a24e;--ok:#8aa36a;--soft:rgba(227,211,184,.07);--fg:#e3d3b8;--sub:#b8a688;--sub2:#94846a;--on:#1c1813;--inbg:#2f2820;--btnw:#2f2820}
+:root[data-night=navy]{--bg:#0e1420;--card:#172033;--cink:#d6deeb;--mute:#8c98ad;--line:#243049;--red:#e08a80;--acc:#e3b65f;--ok:#7fb38a;--soft:rgba(214,222,235,.07);--fg:#d6deeb;--sub:#a9b4c6;--sub2:#8591a6;--on:#0e1420;--inbg:#1d2840;--btnw:#1d2840}
+:root[data-night=black]{--bg:#000;--card:#0e0e0e;--cink:#c8c8c8;--mute:#8a8a8a;--line:#222;--red:#d0806f;--acc:#c9a35c;--ok:#7ea877;--soft:rgba(200,200,200,.07);--fg:#c8c8c8;--sub:#a0a0a0;--sub2:#7c7c7c;--on:#000;--inbg:#161616;--btnw:#161616}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit}
@@ -45,26 +47,21 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <body>
 
 <style>
-header h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
-header p{margin:0;color:var(--sub);max-width:60ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip,.seg button{background:var(--soft);color:var(--fg)}
-.chip span{opacity:.7;font-size:14px}
-.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:600}
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:13px;background:rgba(0,0,0,.18)}
+header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.ctl select{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:10px;padding:0 30px 0 12px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer}
+.ctl select option{color:#16204a;background:#fff}
+#restart{min-height:40px;width:40px;padding:0;border-radius:10px;background:var(--soft);color:var(--fg);font-size:18px;margin-left:auto}
 </style>
 <div class="wrap">
 <header>
   <h1>Fiil kartları</h1>
-  <p>Düzensiz fiillerin 2. ve 3. hallerini çalış. 88 fiil, kolaydan zora 4 grup.</p>
-  <div class="bar" id="groups" role="group" aria-label="Grup seç"></div>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Çalışma şekli">
-      <button type="button" id="mCard" aria-pressed="true">Kart çevir</button>
-      <button type="button" id="mType" aria-pressed="false">Yazarak cevapla</button>
-    </div>
-    <button type="button" class="chip" id="night" aria-pressed="false">Gece modu</button>
-    <button type="button" class="chip" id="restart">Karıştır, baştan başla</button>  </div>
+  <div class="ctl">
+    <select id="grpSel" aria-label="Grup"></select>
+    <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option></select>
+    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option></select>
+    <button type="button" id="restart" title="Karıştır, baştan başla" aria-label="Karıştır, baştan başla">↻</button>
+  </div>
 </header>
 
 <style>
@@ -294,7 +291,7 @@ const pick=g=>g==='all'?V:g==='hard'?V.filter(isHard):V.filter(v=>v.g===+g);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function chips(){
-  $('groups').innerHTML=GROUPS.map(([k,n])=>`<button type="button" class="chip" data-g="${k}" aria-pressed="${st.group===k}">${n} <span>${pick(k).length}</span></button>`).join('');
+  $('grpSel').innerHTML=GROUPS.map(([k,n])=>`<option value="${k}"${st.group===k?' selected':''}>${n} (${pick(k).length})</option>`).join('');
 }
 function stats(){
   const n=V.filter(v=>S[v.a]&&S[v.a].k>=2).length;
@@ -414,14 +411,13 @@ if('speechSynthesis' in window){
   $('voice').addEventListener('change',e=>{try{localStorage.setItem(VK,e.target.value)}catch(_){}speak()});
 }else $('voice').parentElement.hidden=true;
 function setMode(m){
-  st.mode=m;$('mCard').setAttribute('aria-pressed',m==='card');$('mType').setAttribute('aria-pressed',m==='type');
+  st.mode=m;$('modeSel').value=m;
   show();
 }
 
 if(!('speechSynthesis' in window))$('say').hidden=true;
-$('groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.group=b.dataset.g;start()});
-$('mCard').addEventListener('click',()=>setMode('card'));
-$('mType').addEventListener('click',()=>setMode('type'));
+$('grpSel').addEventListener('change',e=>{st.group=e.target.value;start();e.target.blur()});
+$('modeSel').addEventListener('change',e=>{setMode(e.target.value);e.target.blur()});
 $('restart').addEventListener('click',()=>start());
 $('card').addEventListener('click',flip);
 $('flipBtn').addEventListener('click',flip);
@@ -460,14 +456,16 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
   else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
 });
-function setNight(on,keep){
-  if(on)document.documentElement.dataset.night='';else delete document.documentElement.dataset.night;
-  $('night').setAttribute('aria-pressed',on);$('night').textContent=on?'Gündüz modu':'Gece modu';
-  document.querySelector('meta[name=theme-color]').content=on?'#121110':'#1f3a9e';
-  if(keep)try{localStorage.setItem('fiilkart.night',on?'1':'0')}catch(e){}
+const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000'};
+function setTheme(t,keep){
+  const r=document.documentElement;
+  if(t==='day')delete r.dataset.night;else r.dataset.night=t==='gray'?'':t;
+  $('themeSel').value=t;
+  document.querySelector('meta[name=theme-color]').content=TC[t]||TC.day;
+  if(keep)try{localStorage.setItem('fiilkart.theme',t)}catch(e){}
 }
-$('night').addEventListener('click',()=>setNight(!('night' in document.documentElement.dataset),true));
-setNight('night' in document.documentElement.dataset);
+$('themeSel').addEventListener('change',e=>{setTheme(e.target.value,true);e.target.blur()});
+{const d=document.documentElement.dataset;setTheme(!('night' in d)?'day':(d.night||'gray'))}
 let armed=false;
 $('reset').addEventListener('click',()=>{
   if(!armed){armed=true;$('reset').textContent='Emin misin? Silmek için tekrar bas';setTimeout(()=>{armed=false;$('reset').textContent='İlerlemeyi sıfırla'},4000);return}
