@@ -54,6 +54,17 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .ctl select{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:10px;padding:0 30px 0 12px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer}
 .ctl select option{color:#16204a;background:#fff}
+.rb{min-height:40px;border-radius:10px;background:var(--soft);color:var(--fg);padding:0 12px;margin-left:auto}
+#resBtn+#restart{margin-left:0}
+#res{background:var(--card);color:var(--cink);border-radius:14px;padding:20px;margin-top:16px}
+#res h2{margin:0 0 4px;font-size:24px}
+#res .sum{color:var(--mute);margin:0 0 12px}
+#res table{width:100%;border-collapse:collapse;font-size:15px}
+#res th,#res td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+#res th{color:var(--mute);font-weight:400}
+#res td.w{color:var(--red)}#res td.x{color:var(--mute)}
+#res .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#res .acts button{background:var(--soft);color:var(--fg)}
 #restart{min-height:40px;width:40px;padding:0;border-radius:10px;background:var(--soft);color:var(--fg);font-size:18px;margin-left:auto}
 </style>
 <div class="wrap">
@@ -62,7 +73,8 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
   <div class="ctl">
     <select id="grpSel" aria-label="Grup"></select>
     <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option></select>
-    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord (soğuk mavi-gri)</option><option value="solar">Solarized (koyu petrol)</option><option value="gruv">Gruvbox (sıcak retro)</option></select>
+    <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord</option><option value="solar">Solarized</option><option value="gruv">Gruvbox</option></select>
+    <button type="button" id="resBtn" class="rb">Sonuçlar</button>
     <button type="button" id="restart" title="Karıştır, baştan başla" aria-label="Karıştır, baştan başla">↻</button>
   </div>
 </header>
@@ -173,6 +185,12 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
 #voice option{color:#16204a;background:#fff}
 #reset{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
 </style>
+  <section id="res" hidden>
+    <h2>Sonuçların</h2>
+    <p class="sum" id="resSum"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Fiil</th><th>Doğru</th><th>Yanlış</th><th>Yanlış yazdıkların</th></tr></thead><tbody id="resBody"></tbody></table></div>
+    <div class="acts"><button type="button" id="resCopy">Kopyala (Claude'a yapıştırmak için)</button><button type="button" id="resClose">Kapat</button></div>
+  </section>
   <section id="done" hidden>
     <h2 id="sumT"></h2>
     <p id="sumP"></p>
@@ -320,7 +338,7 @@ function show(){
   const cur=st.queue[0];
   st.flipped=false;st.checked=false;unflip();
   if(!cur){summary();return}
-  $('play').hidden=false;$('done').hidden=true;
+  $('play').hidden=false;$('done').hidden=true;$('res').hidden=true;
   if(autoOn())setTimeout(()=>{if(st.queue[0]===cur&&!st.flipped&&!st.checked)speak(true)},250);
   $('fa').textContent=cur.a;$('ft').textContent=cur.t;
   $('ba').textContent=cur.a;$('bb').textContent=cur.b;$('bc').textContent=cur.c;$('bt').textContent=cur.t;
@@ -443,6 +461,7 @@ function check(giveUp){
   $('c2').textContent=a?'':'2. hal: '+v.b;$('c3').textContent=b?'':'3. hal: '+v.c;
   $('in2').disabled=true;$('idk').hidden=true;
   if(a&&b){clearTimeout(st.auto);st.auto=setTimeout(()=>{if(st.checked&&st.mode==='type')mark(true)},800)}
+  if(!giveUp&&!(a&&b)){const s0=S[v.a]||(S[v.a]={r:0,w:0,k:0});(s0.x=s0.x||[]).push($('in2').value.trim().slice(0,40));s0.x=s0.x.slice(-5);save()}
   st.lastOk=a&&b;st.checked=true;if(autoOn())speak();
   $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':(a||b?'Biri doğru, biri yanlış.':(giveUp?'Bu kart tekrar gelecek.':'İkisi de yanlış, bu kart tekrar gelecek.'));
   $('card').classList.add('flip');
@@ -468,6 +487,30 @@ document.addEventListener('keydown',e=>{
   else if((e.key==='ArrowRight'||k==='k')&&st.flipped){e.preventDefault();mark(true)}
   else if((e.key==='ArrowLeft'||k==='j')&&st.flipped){e.preventDefault();mark(false)}
   else if((k==='k'||k==='j')&&!st.flipped){e.preventDefault();flip()}
+});
+function resText(){
+  const rows=V.filter(v=>S[v.a]).map(v=>({v,s:S[v.a]})).sort((A,B)=>B.s.w-A.s.w||A.s.r-B.s.r);
+  const tr=rows.reduce((t,x)=>t+x.s.r,0),tw=rows.reduce((t,x)=>t+x.s.w,0);
+  const learned=V.filter(v=>S[v.a]&&S[v.a].k>=2).length;
+  return {rows,tr,tw,learned};
+}
+function showRes(){
+  const {rows,tr,tw,learned}=resText();
+  $('resSum').textContent=rows.length?`${rows.length} fiil çalışıldı · ${tr} doğru, ${tw} yanlış (%${Math.round(tr/Math.max(1,tr+tw)*100)} başarı) · öğrenilen ${learned}/${V.length}`:'Henüz kayıtlı sonuç yok.';
+  const tb=$('resBody');tb.innerHTML='';
+  for(const {v,s} of rows){
+    const t=document.createElement('tr');
+    [[`${v.a} – ${v.b} – ${v.c}`,''],[s.r,''],[s.w,s.w?'w':''],[(s.x||[]).join(', '),'x']].forEach(([val,c])=>{const d=document.createElement('td');d.textContent=val;if(c)d.className=c;t.appendChild(d)});
+    tb.appendChild(t);
+  }
+  $('res').hidden=false;$('play').hidden=true;$('done').hidden=true;$('res').scrollIntoView({block:'start'});
+}
+$('resBtn').addEventListener('click',()=>{if($('res').hidden)showRes();else{$('res').hidden=true;show()}});
+$('resClose').addEventListener('click',()=>{$('res').hidden=true;show()});
+$('resCopy').addEventListener('click',()=>{
+  const {rows,tr,tw,learned}=resText();
+  const txt=`Fiil kartları sonuçlarım (${new Date().toLocaleDateString('tr-TR')}): ${tr} doğru, ${tw} yanlış, öğrenilen ${learned}/${V.length}\n`+rows.map(({v,s})=>`${v.a}-${v.b}-${v.c}: ${s.r} doğru, ${s.w} yanlış${s.x&&s.x.length?' | yanlış yazdıkları: '+s.x.join(', '):''}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{$('resCopy').textContent='Kopyalandı ✓'},()=>{$('resCopy').textContent='Kopyalanamadı'});
 });
 function autoOn(){try{return localStorage.getItem('fiilkart.auto')!=='0'}catch(e){return true}}
 {const c=$('autoSay');c.checked=autoOn();c.addEventListener('change',()=>{try{localStorage.setItem('fiilkart.auto',c.checked?'1':'0')}catch(e){}})}
