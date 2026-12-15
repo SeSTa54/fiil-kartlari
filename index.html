@@ -187,6 +187,7 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
 <footer>
   <span>Bir fiil art arda 2 kez doğru bilinince "öğrenildi" sayılır. İlerlemen bu cihazda saklanır, internetsiz de çalışır.</span>
   <label class="vsel" for="voice">Ses <select id="voice"></select></label>
+  <label class="vsel" for="autoSay"><input type="checkbox" id="autoSay" style="min-height:0;width:18px;height:18px"> Otomatik seslendir</label>
   <button type="button" id="reset">İlerlemeyi sıfırla</button>
 </footer>
 </div>
@@ -320,6 +321,7 @@ function show(){
   st.flipped=false;st.checked=false;unflip();
   if(!cur){summary();return}
   $('play').hidden=false;$('done').hidden=true;
+  if(autoOn())setTimeout(()=>{if(st.queue[0]===cur&&!st.flipped&&!st.checked)speak(true)},250);
   $('fa').textContent=cur.a;$('ft').textContent=cur.t;
   $('ba').textContent=cur.a;$('bb').textContent=cur.b;$('bc').textContent=cur.c;$('bt').textContent=cur.t;
   $('grp').textContent=$('grp2').textContent=NAMES[cur.g];
@@ -327,7 +329,7 @@ function show(){
   $('cardActs').hidden=!card;$('typeForm').hidden=card;
   $('flipBtn').hidden=false;$('dont').hidden=true;$('know').hidden=true;
   $('hint').textContent=card?'Cevabı aklından söyle, sonra karta dokun ya da Boşluk tuşuna bas':'Aşağıya 2. ve 3. halini yaz';
-  $('keys').textContent=card?'Klavye: Boşluk = çevir · ← bilmedim · → bildim':'İki hali boşlukla yaz (bought bought); aynıysa bir kez yazman yeter · Enter = kontrol · doğruysa kendiliğinden geçer · Esc = bilmiyorum';
+  $('keys').textContent=card?'Klavye: Boşluk = çevir · J / ← bilmedim · K / → bildim · M = dinle':'İki hali boşlukla yaz (bought bought); aynıysa bir kez yazman yeter · Enter = kontrol · doğruysa kendiliğinden geçer · Esc = bilmiyorum · M = dinle';
   if(!card){
     clearTimeout(st.auto);$('in2').value='';$('in2').className='';$('in2').disabled=false;
     $('c2').textContent=$('c3').textContent='';$('idk').hidden=false;
@@ -337,7 +339,7 @@ function show(){
 }
 function flip(){
   if(st.mode!=='card'||st.flipped||!st.queue[0])return;
-  st.flipped=true;$('card').classList.add('flip');
+  st.flipped=true;$('card').classList.add('flip');if(autoOn())speak();
   $('flipBtn').hidden=true;$('dont').hidden=false;$('know').hidden=false;
 }
 function rec(v,ok){
@@ -372,11 +374,11 @@ function right(v,k,val){
   const opts=v[k].split('/').map(norm).concat((ALT[v.a]?.[k]||[]).map(norm));
   return opts.includes(x)||x===opts.slice(0,v[k].split('/').length).join('/');
 }
-function speak(){
+function speak(only1){
   const v=st.queue[0];if(!v)return;
   try{
     const vo=pickVoice();speechSynthesis.cancel();
-    const words=[v.a,...v.b.split(' / '),v.c];
+    const words=only1?[v.a]:[v.a,...v.b.split(' / '),v.c];
     words.forEach((w,i)=>{
       const u=new SpeechSynthesisUtterance(w+'.');
       if(vo){u.voice=vo;u.lang=vo.lang}else u.lang='en-GB';
@@ -441,7 +443,7 @@ function check(giveUp){
   $('c2').textContent=a?'':'2. hal: '+v.b;$('c3').textContent=b?'':'3. hal: '+v.c;
   $('in2').disabled=true;$('idk').hidden=true;
   if(a&&b){clearTimeout(st.auto);st.auto=setTimeout(()=>{if(st.checked&&st.mode==='type')mark(true)},800)}
-  st.lastOk=a&&b;st.checked=true;
+  st.lastOk=a&&b;st.checked=true;if(autoOn())speak();
   $('fb').innerHTML=st.lastOk?'<b>Doğru!</b>':(a||b?'Biri doğru, biri yanlış.':(giveUp?'Bu kart tekrar gelecek.':'İkisi de yanlış, bu kart tekrar gelecek.'));
   $('card').classList.add('flip');
   $('check').textContent='Sonraki kart →';$('check').focus({preventScroll:true});
@@ -456,13 +458,19 @@ $('typeForm').addEventListener('submit',e=>{
 $('idk').addEventListener('click',()=>check(true));
 document.addEventListener('keydown',e=>{if(st.mode==='type'&&e.key==='Escape'&&!st.checked){e.preventDefault();check(true)}});
 document.addEventListener('keydown',e=>{
-  if(st.mode!=='card'||$('play').hidden)return;
-  if(e.target.closest('input'))return;
+  if($('play').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.closest('input,select'))return;
+  const k=e.key.toLowerCase();
+  if(k==='m'){e.preventDefault();speak();return}
+  if(st.mode!=='card')return;
   const free=e.target===document.body||e.target.id==='card';
   if((e.key===' '||e.key==='Enter')&&free&&!st.flipped){e.preventDefault();flip()}
-  else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
-  else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
+  else if((e.key==='ArrowRight'||k==='k')&&st.flipped){e.preventDefault();mark(true)}
+  else if((e.key==='ArrowLeft'||k==='j')&&st.flipped){e.preventDefault();mark(false)}
+  else if((k==='k'||k==='j')&&!st.flipped){e.preventDefault();flip()}
 });
+function autoOn(){try{return localStorage.getItem('fiilkart.auto')!=='0'}catch(e){return true}}
+{const c=$('autoSay');c.checked=autoOn();c.addEventListener('change',()=>{try{localStorage.setItem('fiilkart.auto',c.checked?'1':'0')}catch(e){}})}
 const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000',nord:'#2e3440',solar:'#002b36',gruv:'#1d2021'};
 function setTheme(t,keep){
   const r=document.documentElement;
