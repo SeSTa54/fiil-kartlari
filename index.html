@@ -373,9 +373,15 @@ function right(v,k,val){
 function speak(){
   const v=st.queue[0];if(!v)return;
   try{
-    const u=new SpeechSynthesisUtterance(`${v.a}. ${v.b.replace(' / ',', ')}. ${v.c}.`);
-    const vo=pickVoice();if(vo){u.voice=vo;u.lang=vo.lang}else u.lang='en-GB';
-    u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+    const vo=pickVoice();speechSynthesis.cancel();
+    const words=[v.a,...v.b.split(' / '),v.c];
+    words.forEach((w,i)=>{
+      const u=new SpeechSynthesisUtterance(w+'.');
+      if(vo){u.voice=vo;u.lang=vo.lang}else u.lang='en-GB';
+      u.rate=.85;
+      if(i<words.length-1)u.onend=()=>{};
+      speechSynthesis.speak(u);
+    });
   }catch(e){}
 }
 // En iyi İngilizce sesi seç: önce kullanıcının seçtiği, sonra Premium/Enhanced/Siri, sonra bilinen İngiliz sesleri
