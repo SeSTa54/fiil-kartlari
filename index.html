@@ -159,6 +159,9 @@ input:disabled{opacity:1;-webkit-text-fill-color:var(--on)}
 #again{background:var(--red);color:var(--fg)}
 #newRound{background:var(--acc);color:var(--on)}
 footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.vsel{display:flex;align-items:center;gap:8px;color:var(--sub2);font-size:14px}
+#voice{font:inherit;font-size:16px;min-height:44px;max-width:260px;border-radius:10px;border:0;padding:0 10px;background:var(--soft);color:var(--fg)}
+#voice option{color:#16204a;background:#fff}
 #reset{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
 </style>
   <section id="done" hidden>
@@ -174,6 +177,7 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
 
 <footer>
   <span>Bir fiil art arda 2 kez doğru bilinince "öğrenildi" sayılır. İlerlemen bu cihazda saklanır, internetsiz de çalışır.</span>
+  <label class="vsel" for="voice">Ses <select id="voice"></select></label>
   <button type="button" id="reset">İlerlemeyi sıfırla</button>
 </footer>
 </div>
@@ -363,9 +367,39 @@ function speak(){
   const v=st.queue[0];if(!v)return;
   try{
     const u=new SpeechSynthesisUtterance(`${v.a}. ${v.b.replace(' / ',', ')}. ${v.c}.`);
-    u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
+    const vo=pickVoice();if(vo){u.voice=vo;u.lang=vo.lang}else u.lang='en-GB';
+    u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);
   }catch(e){}
 }
+// En iyi İngilizce sesi seç: önce kullanıcının seçtiği, sonra Premium/Enhanced/Siri, sonra bilinen İngiliz sesleri
+const VK='fiilkart.voice';
+function score(v){
+  const n=v.name.toLowerCase(),l=v.lang.toLowerCase().replace('_','-');
+  if(!l.startsWith('en'))return -1;
+  let p=0;
+  if(/premium/.test(n))p+=60;else if(/enhanced|geliştirilmiş/.test(n))p+=45;else if(/siri/.test(n))p+=40;
+  if(l==='en-gb')p+=20;else if(l==='en-us')p+=12;else p+=5;
+  if(/daniel|serena|kate|oliver|arthur|martha|stephanie|jamie/.test(n))p+=10;
+  if(/google uk english/.test(n))p+=8;
+  if(/compact|eloquence|novelty|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bahh|fred|junior|ralph|grandma|grandpa|rocko|sandy|shelley|flo|eddy|reed/.test(n))p-=50;
+  return p;
+}
+function voices(){try{return speechSynthesis.getVoices().filter(v=>score(v)>=0).sort((a,b)=>score(b)-score(a))}catch(e){return[]}}
+function pickVoice(){
+  const vs=voices();let want='';try{want=localStorage.getItem(VK)||''}catch(e){}
+  return vs.find(v=>v.voiceURI===want)||vs[0]||null;
+}
+function fillVoices(){
+  const sel=$('voice');if(!sel)return;const vs=voices();
+  if(!vs.length){sel.parentElement.hidden=true;return}
+  sel.parentElement.hidden=false;const cur=pickVoice();
+  sel.innerHTML='';
+  for(const v of vs){const o=document.createElement('option');o.value=v.voiceURI;o.textContent=`${v.name} (${v.lang})`;if(cur&&v.voiceURI===cur.voiceURI)o.selected=true;sel.appendChild(o)}
+}
+if('speechSynthesis' in window){
+  fillVoices();try{speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
+  $('voice').addEventListener('change',e=>{try{localStorage.setItem(VK,e.target.value)}catch(_){}speak()});
+}else $('voice').parentElement.hidden=true;
 function setMode(m){
   st.mode=m;$('mCard').setAttribute('aria-pressed',m==='card');$('mType').setAttribute('aria-pressed',m==='type');
   show();
