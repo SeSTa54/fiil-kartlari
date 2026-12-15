@@ -52,6 +52,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <style>
 header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight:700}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+#grpSel{max-width:190px}#themeSel{max-width:150px}
 .ctl select{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:10px;padding:0 30px 0 12px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--fg);-webkit-appearance:none;appearance:none;cursor:pointer}
 .ctl select option{color:#16204a;background:#fff}
 .rb{min-height:40px;border-radius:10px;background:var(--soft);color:var(--fg);padding:0 12px;margin-left:auto}
@@ -74,7 +75,7 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
   <h1>Fiil kartları</h1>
   <div class="ctl">
     <select id="grpSel" aria-label="Grup"></select>
-    <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option></select>
+    <select id="modeSel" aria-label="Çalışma şekli"><option value="card">Kart çevir</option><option value="type">Yazarak</option><option value="rev">Türkçeden</option></select>
     <select id="themeSel" aria-label="Renk teması"><option value="day">Gündüz</option><option value="gray">Gece · gri</option><option value="sepia">Gece · sepya</option><option value="navy">Gece · lacivert</option><option value="black">Gece · siyah</option><option value="nord">Nord</option><option value="solar">Solarized</option><option value="gruv">Gruvbox</option></select>
     <button type="button" id="resBtn" class="rb">Sonuçlar</button>
     <button type="button" id="restart" title="Karıştır, baştan başla" aria-label="Karıştır, baştan başla">↻</button>
@@ -85,7 +86,12 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 .prog{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-size:15px;color:var(--sub)}
 .track{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
 #fill{height:100%;width:0;background:var(--acc);transition:width .3s}
-.card{position:relative;height:clamp(270px,44vh,340px);perspective:1200px;cursor:pointer}
+.ex{padding:0 24px;margin:2px 0 6px;font-size:15px;line-height:1.35;color:var(--cink);font-style:italic}
+.ex b{color:var(--red);font-style:normal;font-weight:600}
+.big.rev{font-size:clamp(28px,6vw,42px)}
+.dayl{margin:12px 0 -14px;font-size:14px;color:var(--sub2)}
+.dayl b{color:var(--acc);font-weight:600}
+.card{position:relative;height:clamp(300px,48vh,380px);perspective:1200px;cursor:pointer}
 .inner{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
 .card.flip .inner{transform:rotateY(180deg)}
 .card.nt .inner{transition:none}
@@ -109,6 +115,7 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
 #say:hover{color:var(--red)}
 </style>
 <main>
+  <p class="dayl" id="day"></p>
   <div class="prog"><span id="count">0 / 0</span><div class="track"><div id="fill"></div></div><span id="learned"></span></div>
 
   <section id="play">
@@ -129,6 +136,7 @@ header h1{font-size:clamp(26px,4.5vw,34px);line-height:1.05;margin:0;font-weight
             <div class="row"><span>2. hal</span><b id="bb"></b></div>
             <div class="row r3"><span>3. hal</span><b id="bc"></b></div>
           </div>
+          <p class="ex" id="bx"></p>
           <p class="tr" id="bt"></p>
         </div>
       </div>
@@ -183,7 +191,7 @@ input:disabled{opacity:1;-webkit-text-fill-color:var(--on)}
 #newRound{background:var(--acc);color:var(--on)}
 footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .vsel{display:flex;align-items:center;gap:8px;color:var(--sub2);font-size:14px}
-#voice{font:inherit;font-size:16px;min-height:44px;max-width:260px;border-radius:10px;border:0;padding:0 10px;background:var(--soft);color:var(--fg)}
+#goal,#voice{font:inherit;font-size:16px;min-height:44px;max-width:260px;border-radius:10px;border:0;padding:0 10px;background:var(--soft);color:var(--fg)}
 #voice option{color:#16204a;background:#fff}
 #reset{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
 </style>
@@ -212,6 +220,7 @@ footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:w
 <footer>
   <span>Bir fiil art arda 2 kez doğru bilinince "öğrenildi" sayılır. İlerlemen bu cihazda saklanır, internetsiz de çalışır.</span>
   <label class="vsel" for="voice">Ses <select id="voice"></select></label>
+  <label class="vsel" for="goal">Günlük hedef <select id="goal"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
   <label class="vsel" for="autoSay"><input type="checkbox" id="autoSay" style="min-height:0;width:18px;height:18px"> Otomatik seslendir</label>
   <button type="button" id="reset">İlerlemeyi sıfırla</button>
 </footer>
@@ -306,9 +315,191 @@ const RAW=`1|cut|cut|cut|kesmek
 4|draw|drew|drawn|çizmek
 4|show|showed|shown|göstermek
 4|wear|wore|worn|giymek
-4|fall|fell|fallen|düşmek`;
-const V=RAW.trim().split('\n').map(l=>{const[g,a,b,c,t]=l.split('|');return{g:+g,a,b,c,t}});
-const ALT={get:{c:['gotten']}};
+4|fall|fell|fallen|düşmek
+1|burst|burst|burst|patlamak|2
+1|cast|cast|cast|fırlatmak, rol vermek|2
+1|split|split|split|bölmek, ayırmak|2
+1|upset|upset|upset|üzmek|2
+1|broadcast|broadcast|broadcast|yayınlamak|2
+1|forecast|forecast|forecast|tahmin etmek (hava)|2
+2|deal|dealt|dealt|ilgilenmek, uğraşmak|2
+2|bend|bent|bent|bükmek, eğilmek|2
+2|bleed|bled|bled|kanamak|2
+2|breed|bred|bred|yetiştirmek (hayvan)|2
+2|creep|crept|crept|sinsice ilerlemek|2
+2|flee|fled|fled|kaçmak|2
+2|grind|ground|ground|öğütmek|2
+2|kneel|knelt|knelt|diz çökmek|2
+2|lay|laid|laid|sermek, koymak|2
+2|seek|sought|sought|aramak|2
+2|shine|shone|shone|parlamak|2
+2|shoot|shot|shot|ateş etmek, şut çekmek|2
+2|sting|stung|stung|sokmak (arı)|2
+2|strike|struck|struck|vurmak, çarpmak|2
+2|sweep|swept|swept|süpürmek|2
+2|swing|swung|swung|sallanmak|2
+2|weep|wept|wept|ağlamak|2
+2|wind|wound|wound|kurmak (saat), sarmak|2
+2|burn|burnt|burnt|yakmak, yanmak|2
+2|learn|learnt|learnt|öğrenmek|2
+2|smell|smelt|smelt|kokmak, koklamak|2
+2|spell|spelt|spelt|hecelemek|2
+2|dream|dreamt|dreamt|rüya görmek|2
+2|spin|spun|spun|dönmek, döndürmek|2
+2|bind|bound|bound|bağlamak|2
+2|slide|slid|slid|kaymak|2
+3|overcome|overcame|overcome|üstesinden gelmek|2
+4|beat|beat|beaten|yenmek, dövmek|2
+4|bear|bore|borne|katlanmak|2
+4|swear|swore|sworn|yemin etmek, küfür etmek|2
+4|tear|tore|torn|yırtmak|2
+4|freeze|froze|frozen|donmak|2
+4|lie|lay|lain|uzanmak|2
+4|arise|arose|arisen|ortaya çıkmak|2
+4|forbid|forbade|forbidden|yasaklamak|2
+4|mistake|mistook|mistaken|karıştırmak, yanılmak|2
+4|withdraw|withdrew|withdrawn|geri çekmek, para çekmek|2
+4|shrink|shrank|shrunk|küçülmek, çekmek (kumaş)|2
+4|spring|sprang|sprung|sıçramak|2
+4|weave|wove|woven|dokumak|2
+4|awake|awoke|awoken|uyanmak|2`;
+const V=RAW.trim().split('\n').map(l=>{const[g,a,b,c,t,st2]=l.split('|');return{g:+g,a,b,c,t,s:+(st2||1)}});
+const EX=Object.fromEntries(`cut|She has cut the cake into eight pieces.
+put|I have put your keys on the table.
+let|My parents let me stay up late last night.
+hit|The ball hit the window and broke it.
+cost|This bike cost a lot of money.
+hurt|I have hurt my leg playing football.
+shut|He shut the door because it was cold.
+set|We have set the table for dinner.
+quit|She quit her job last year.
+spread|The news has spread very quickly.
+bet|I bet you can't run faster than me.
+read|I have read this book twice.
+buy|I have bought a new phone.
+bring|She brought a cake to the party.
+think|I have thought about your question.
+fight|The two cats fought in the garden.
+catch|He has caught a cold.
+teach|My mother taught me how to swim.
+send|I have sent you an email.
+spend|We spent the weekend at the beach.
+lend|I lent my brother some money.
+build|They have built a new bridge in the city.
+keep|She has kept all her old letters.
+sleep|I slept for ten hours last night.
+feel|I have never felt so tired.
+leave|The train has already left.
+meet|I met my best friend at school.
+lose|I have lost my umbrella again.
+mean|Sorry, I meant Tuesday, not Thursday.
+hear|Have you heard the good news?
+make|She has made a delicious soup.
+have|We had a great time on holiday.
+say|He said hello to everyone.
+pay|I have paid the bill.
+sell|They have sold their old car.
+tell|Have you told her the truth?
+hold|She held the baby in her arms.
+find|I have found my glasses.
+sit|We sat in the front row.
+stand|They stood in the rain for an hour.
+understand|I have understood the lesson now.
+get|I have got a new job.
+win|Our team has won the match.
+feed|Have you fed the cat today?
+lead|The guide led us through the old town.
+light|He lit a candle in the dark room.
+hang|She has hung the picture on the wall.
+dig|The dog has dug a hole in the garden.
+stick|I stuck a note on the fridge.
+come|Winter has come early this year.
+become|She has become a doctor.
+run|I have run five kilometres today.
+begin|The film has already begun.
+drink|I have drunk too much coffee today.
+swim|Have you ever swum in the sea?
+sing|We sang songs around the fire.
+ring|The phone has rung three times.
+sink|The old ship sank in a storm.
+be|I have been to London twice.
+do|Have you done your homework?
+go|She has gone to the supermarket.
+see|I have never seen snow.
+eat|Have you eaten breakfast?
+give|He has given me a present.
+forgive|She has forgiven her brother.
+take|I have taken a lot of photos.
+shake|The earthquake shook the whole city.
+write|I have written three emails today.
+drive|Have you ever driven a big truck?
+ride|I have never ridden a horse.
+rise|Prices have risen this year.
+hide|The children have hidden the presents.
+bite|A dog has bitten my neighbour.
+speak|I have spoken to the teacher.
+break|Who has broken the window?
+choose|Have you chosen a dress for the party?
+wake|The baby woke up at six.
+steal|Someone has stolen my bike.
+forget|I have forgotten his name.
+know|I have known her for ten years.
+grow|The tree has grown very tall.
+throw|He threw the ball to his friend.
+blow|The wind has blown the leaves away.
+fly|Have you ever flown to another country?
+draw|The children have drawn a big house.
+show|She has shown me her new flat.
+wear|I have never worn a suit.
+fall|The temperature has fallen below zero.
+burst|The balloon burst with a loud noise.
+cast|The fisherman cast his net into the sea.
+split|We split the bill between four people.
+upset|The bad news has upset her.
+broadcast|The match was broadcast on TV.
+forecast|Rain is forecast for tomorrow.
+deal|She has dealt with the problem very well.
+bend|He bent down to pick up the coin.
+bleed|His nose bled after the accident.
+breed|The farmer has bred cows for years.
+creep|The cat crept slowly towards the bird.
+flee|Many people fled from the fire.
+grind|He ground the coffee beans in the morning.
+kneel|She knelt down to talk to the child.
+lay|I have laid the plates on the table.
+seek|They have sought help from a doctor.
+shine|The sun shone all day.
+shoot|He shot the ball into the goal.
+sting|A bee has stung my hand.
+strike|A storm struck the town last night.
+sweep|I have swept the kitchen floor.
+swing|The children swung on the swings.
+weep|She wept when she heard the news.
+wind|I have wound the old clock.
+burn|I have burnt the toast again.
+learn|I have learnt a lot of new words.
+smell|The kitchen smelt of fresh bread.
+spell|You have spelt my name wrong.
+dream|I dreamt about flying last night.
+spin|The wheel spun faster and faster.
+bind|The old books were bound in leather.
+slide|The children slid down the hill.
+overcome|She has overcome her fear of water.
+beat|Our team has beaten the champions.
+bear|I can't bear this noise any longer.
+swear|He has sworn to tell the truth.
+tear|I have torn my shirt.
+freeze|The lake has frozen.
+lie|The cat has lain in the sun all day.
+arise|A new problem has arisen.
+forbid|Smoking is forbidden here.
+mistake|I mistook him for his brother.
+withdraw|I have withdrawn some money from the bank.
+shrink|My sweater has shrunk in the wash.
+spring|The cat sprang onto the table.
+weave|She has woven a beautiful basket.
+awake|I awoke early this morning.`.split('\n').map(l=>l.split('|')));
+const ALT={get:{c:['gotten']},burn:{b:['burned'],c:['burned']},learn:{b:['learned'],c:['learned']},smell:{b:['smelled'],c:['smelled']},spell:{b:['spelled'],c:['spelled']},dream:{b:['dreamed'],c:['dreamed']}};
 const NAMES={1:'Grup 1 · üç hali aynı',2:'Grup 2 · 2. ve 3. hali aynı',3:'Grup 3 · 1. ve 3. hali aynı',4:'Grup 4 · üç hali farklı'};
 const PATS={
   pDay:['Günlük fiiller','be do have make get go say see take give know come find tell think'],
@@ -319,7 +510,7 @@ const PATS={
   pSHORT:['Kalıp: ses kısalır','keep sleep feel meet mean lead feed light hold leave'],
   pEN:['Kalıp: 3. hal -en','eat give forgive take shake write drive ride rise hide bite speak break choose wake steal forget fall']
 };
-const GROUPS=[['due','Bugünün tekrarı'],['hard','Zorlandıklarım'],['all','Hepsi'],['1','Grup 1 · üç hali aynı'],['2','Grup 2 · 2. ve 3. aynı'],['3','Grup 3 · 1. ve 3. aynı'],['4','Grup 4 · üç hali farklı'],...Object.entries(PATS).map(([k,[n]])=>[k,n])];
+const GROUPS=[['due','Bugünün tekrarı'],['hard','Zorlandıklarım'],['all','Hepsi'],['set1','Set 1'],['set2','Set 2 · yeni'],['1','Grup 1 · üç hali aynı'],['2','Grup 2 · 2. ve 3. aynı'],['3','Grup 3 · 1. ve 3. aynı'],['4','Grup 4 · üç hali farklı'],...Object.entries(PATS).map(([k,[n]])=>[k,n])];
 const DAYS=[0,1,3,7,14,30];
 const K='fiilkart.v1';
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -329,7 +520,7 @@ const st={mode:'card',group:'all',queue:[],total:0,known:0,missed:new Set(),flip
 
 const isHard=v=>{const s=S[v.a];return !!s&&s.w>0&&s.k<2};
 const isDue=v=>{const s=S[v.a];return !!s&&(s.d||0)<=Date.now()&&!(s.k>=5&&!s.d)};
-const pick=g=>g==='all'?V:g==='hard'?V.filter(isHard):g==='due'?V.filter(isDue):PATS[g]?PATS[g][1].split(' ').map(a=>V.find(v=>v.a===a)).filter(Boolean):V.filter(v=>v.g===+g);
+const pick=g=>g==='all'?V:g==='set1'?V.filter(v=>v.s===1):g==='set2'?V.filter(v=>v.s===2):g==='hard'?V.filter(isHard):g==='due'?V.filter(isDue):PATS[g]?PATS[g][1].split(' ').map(a=>V.find(v=>v.a===a)).filter(Boolean):V.filter(v=>v.g===+g);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function chips(){
@@ -351,20 +542,30 @@ function start(list){
 function unflip(){
   const c=$('card');c.classList.add('nt');c.classList.remove('flip');void c.offsetWidth;c.classList.remove('nt');
 }
+function exFill(v){
+  const el=$('bx');el.textContent='';const sen=EX[v.a];if(!sen)return;
+  const forms=[...new Set([v.b,v.c,...v.b.split(' / ')].filter(f=>!f.includes(' / ')))];
+  const re=new RegExp('\\b('+forms.map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');
+  let i=0;for(const m of sen.matchAll(re)){el.append(sen.slice(i,m.index));const b=document.createElement('b');b.textContent=m[0];el.append(b);i=m.index+m[0].length}
+  el.append(sen.slice(i));
+}
 function show(){
   chips();stats();progress();
   const cur=st.queue[0];
   st.flipped=false;st.checked=false;unflip();
   if(!cur){summary();return}
   $('play').hidden=false;$('done').hidden=true;$('res').hidden=true;
-  if(autoOn())setTimeout(()=>{if(st.queue[0]===cur&&!st.flipped&&!st.checked)speak(true)},250);
-  $('fa').textContent=cur.a;$('ft').textContent=cur.t;
+  const rev=st.mode==='rev';
+  if(autoOn()&&!rev)setTimeout(()=>{if(st.queue[0]===cur&&!st.flipped&&!st.checked)speak(true)},250);
+  $('fa').textContent=rev?cur.t:cur.a;$('ft').textContent=rev?'İngilizcesi ve 2., 3. hali?':cur.t;$('fa').classList.toggle('rev',rev);
+  $('in2').placeholder=rev?'ör. buy bought  ·  hepsi aynıysa bir kez yaz':'ör. bought  ·  aynıysa bir kez yaz';$('in2').previousSibling.textContent=rev?'1., 2. ve 3. hal':'2. ve 3. hal';
   $('ba').textContent=cur.a;$('bb').textContent=cur.b;$('bc').textContent=cur.c;$('bt').textContent=cur.t;
-  $('grp').textContent=$('grp2').textContent=NAMES[cur.g];
+  $('grp').textContent=$('grp2').textContent=(cur.s===2?'Set 2 · ':'')+NAMES[cur.g];
+  exFill(cur);
   const card=st.mode==='card';
   $('cardActs').hidden=!card;$('typeForm').hidden=card;
   $('flipBtn').hidden=false;$('dont').hidden=true;$('know').hidden=true;
-  $('hint').textContent=card?'Cevabı aklından söyle, sonra karta dokun ya da Boşluk tuşuna bas':'Aşağıya 2. ve 3. halini yaz';
+  $('hint').textContent=card?'Cevabı aklından söyle, sonra karta dokun ya da Boşluk tuşuna bas':rev?'Aşağıya İngilizcesini ve hallerini yaz':'Aşağıya 2. ve 3. halini yaz';
   $('keys').textContent=card?'Klavye: Boşluk = çevir · J / ← bilmedim · K / → bildim · M = dinle':'İki hali boşlukla yaz (bought bought); aynıysa bir kez yazman yeter · Enter = kontrol · tekrar Enter = sonraki kart · Esc = bilmiyorum · M = dinle';
   if(!card){
     clearTimeout(st.auto);$('in2').value='';$('in2').className='';$('in2').disabled=false;
@@ -387,6 +588,7 @@ function rec(v,ok){
 }
 function mark(ok){
   const cur=st.queue.shift();if(!cur)return;
+  bumpDay();
   rec(cur,ok);
   if(ok)st.known++;
   else{st.missed.add(cur);st.queue.splice(Math.min(3,st.queue.length),0,cur)}
@@ -473,11 +675,13 @@ $('newRound').addEventListener('click',()=>{if(!st.total)st.group='all';start()}
 function check(giveUp){
   const v=st.queue[0];if(!v||st.checked)return;
   // Tek kutu: "bought bought", "bought" (2. ve 3. hal aynıysa), "was were been" gibi
-  const t=$('in2').value.trim().split(/[\s,\/]+/).filter(Boolean);
+  let t=$('in2').value.trim().split(/[\s,\/]+/).filter(Boolean);
+  const rev=st.mode==='rev';let a1=true;
+  if(rev){a1=!giveUp&&!!t[0]&&norm(t[0])===norm(v.a);t=t.length>1?t.slice(1):t.slice(0,1)}
   const v2=t.length>1?t.slice(0,-1):[t[0]||''],v3=t.length?t[t.length-1]:'';
-  const a=!giveUp&&v2.every(x=>right(v,'b',x)),b=!giveUp&&right(v,'c',v3);
+  const a=a1&&!giveUp&&v2.every(x=>right(v,'b',x)),b=!giveUp&&right(v,'c',v3);
   $('in2').className=a&&b?'ok':'bad';
-  $('c2').textContent=a?'':'2. hal: '+v.b;$('c3').textContent=b?'':'3. hal: '+v.c;
+  $('c2').textContent=a?'':(rev&&!a1?'1. hal: '+v.a+' · ':'')+'2. hal: '+v.b;$('c3').textContent=b?'':'3. hal: '+v.c;
   $('in2').disabled=true;$('idk').hidden=true;
 
   if(!giveUp&&!(a&&b)){const s0=S[v.a]||(S[v.a]={r:0,w:0,k:0});(s0.x=s0.x||[]).push($('in2').value.trim().slice(0,40));s0.x=s0.x.slice(-5);save()}
@@ -538,6 +742,18 @@ $('bkLoad').addEventListener('click',()=>{
     for(const [a,x] of Object.entries(o.S)){const c=S[a];if(!c||(x.r+x.w)>(c.r+c.w))S[a]=x}
     save();$('bkLoad').textContent='Yüklendi ✓';showRes()}catch(e){$('bkLoad').textContent='Geçersiz yedek'}
 });
+const DK='fiilkart.daily';
+const dstr=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('sv')};
+function getD(){let d;try{d=JSON.parse(localStorage.getItem(DK))}catch(e){}d=d||{date:'',n:0,goal:20,streak:0,last:''};if(d.date!==dstr(0)){d.date=dstr(0);d.n=0}return d}
+function putD(d){try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}}
+function bumpDay(){const d=getD();d.n++;if(d.n===d.goal){d.streak=d.last===dstr(-1)?d.streak+1:d.last===dstr(0)?d.streak:1;d.last=dstr(0)}putD(d);renderDay()}
+function renderDay(){
+  const d=getD(),sk=(d.last===dstr(0)||d.last===dstr(-1))?d.streak:0,el=$('day');el.textContent='';
+  const b=document.createElement('b');b.textContent=d.n>=d.goal?'Günlük hedef tamam ✓':`Bugün ${d.n} / ${d.goal} kart`;
+  el.append(b,` · Seri: ${sk} gün`);$('goal').value=String(d.goal);
+}
+$('goal').addEventListener('change',e=>{const d=getD();d.goal=+e.target.value;putD(d);renderDay()});
+renderDay();
 function autoOn(){try{return localStorage.getItem('fiilkart.auto')!=='0'}catch(e){return true}}
 {const c=$('autoSay');c.checked=autoOn();c.addEventListener('change',()=>{try{localStorage.setItem('fiilkart.auto',c.checked?'1':'0')}catch(e){}})}
 const TC={day:'#1f3a9e',gray:'#121110',sepia:'#1c1813',navy:'#0e1420',black:'#000000',nord:'#2e3440',solar:'#002b36',gruv:'#1d2021'};

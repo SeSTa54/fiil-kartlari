@@ -21,7 +21,7 @@ Android'de: Chrome'da adresi aç → sağ üstteki menü → **Ana ekrana ekle**
 
 ## Ne yapar?
 
-- 88 sık kullanılan düzensiz fiili, Türkçe anlamlarıyla birlikte kart olarak gösterir.
+- 135 düzensiz fiili (Set 1: 88, Set 2: 47), Türkçe anlamlarıyla birlikte kart olarak gösterir.
 - Fiiller kolaydan zora 4 gruba ayrılmıştır:
   - Grup 1: üç hali aynı olanlar (cut – cut – cut)
   - Grup 2: 2. ve 3. hali aynı olanlar (buy – bought – bought)
@@ -72,3 +72,4 @@ Android'de: Chrome'da adresi aç → sağ üstteki menü → **Ana ekrana ekle**
 - **2026-12-15 — Sonuçlar ekranı:** Üstteki "Sonuçlar" düğmesi her fiil için doğru/yanlış sayısını (en çok yanlış yapılan üstte) ve yazarak modda yanlış yazılan son 5 cevabı gösteriyor; "Kopyala" ile metin olarak Claude'a yapıştırılabiliyor. Yanlış yazılan cevaplar bu sürümden itibaren kaydediliyor. Tema adları kısaltıldı. Önbellek v12.
 - **2026-12-15 — Yazarak modda seslendirme:** Doğru cevaptan sonra otomatik geçiş kaldırıldı; artık Enter ile kontrol edilince üç hal okunuyor ve sonraki karta ancak tekrar Enter'a basınca geçiliyor (eskiden otomatik geçiş sesi kesiyordu). Safari'de sesin bazen hiç çalmaması da düzeltildi. Önbellek v13.
 - **2026-12-15 — Aralıklı tekrar, kalıp grupları, yedekleme:** "Bugünün tekrarı" grubu (aralıklı tekrar: bir fiil art arda doğru bilindikçe 1, 3, 7, 14, 30 gün sonra tekrar gelir; yanlışta hemen); uygulama tekrar edilecek fiil varsa bu grupla açılır. Kalıp grupları: Günlük fiiller, i→a→u, -ew→-own, -ought/-aught, -d→-t, ses kısalır, 3. hal -en. Yazarak modda "-ed" eklenen yanlışlarda "düzensiz fiiller -ed almaz" ipucu. Sonuçlar ekranında "Yedekle / başka cihaza taşı": ilerleme metin olarak kopyalanıp diğer sürüme yüklenebilir (daha çok çalışılmış kayıt korunur). Önbellek v14.
+- **2026-12-15 — Büyük güncelleme:** (1) Set 2: 47 yeni düzensiz fiil (deal, shoot, swear, beat, freeze, lie, seek, tear…); grup listesinde Set 1 / Set 2 seçimi, toplam 135 fiil; burn/learn/smell/spell/dream için -ed hali de kabul. (2) Örnek cümleler: kart çevrilince her fiil için kısa bir cümle, fiilin 2./3. hali vurgulu. (3) Türkçeden modu: Türkçe anlam gösterilir, 1., 2. ve 3. hal yazılır (ör. "buy bought"; üçü aynıysa bir kez). (4) Günlük hedef ve seri: "Bugün x / 20 kart · Seri: n gün"; hedef alt kısımdan 10/20/30/50 seçilebilir. Önbellek v15.
