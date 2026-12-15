@@ -11,6 +11,14 @@
 
 Android'de: Chrome'da adresi aç → sağ üstteki menü → **Ana ekrana ekle** / **Uygulamayı yükle**.
 
+## Mac'e kurulum (MacBook)
+
+1. Safari'de adresi aç: `https://sesta54.github.io/fiil-kartlari/`
+2. Menüden **Dosya → Dock'a Ekle** (File → Add to Dock) → **Ekle**.
+3. Dock'ta "Fiil Kartları" simgesi oluşur; kendi penceresinde açılır.
+4. İlerleme kalıcıdır: uygulama kapanınca sıfırlanmaz. (Dock'a eklenen web uygulamalarının verisi Safari'nin 7 günlük otomatik silme kuralına takılmaz; sayfa ayrıca tarayıcıdan kalıcı depolama ister.)
+5. Klavye: Boşluk = çevir, → bildim, ← bilmedim.
+
 ## Ne yapar?
 
 - 88 sık kullanılan düzensiz fiili, Türkçe anlamlarıyla birlikte kart olarak gösterir.
@@ -50,3 +58,4 @@ Android'de: Chrome'da adresi aç → sağ üstteki menü → **Ana ekrana ekle**
 - **2026-12-11 — İlk sürüm (Claude artifact):** 88 düzensiz fiil, 4 grup, kart çevirme ve yazarak cevaplama modları, tur sonu özeti, zorlanılan fiilleri tekrar çalışma, sesli okuma, klavye kısayolları, ilerleme kaydı.
 - **2026-12-11 — Masaüstü uygulaması:** Claude masaüstü uygulamasından yüklenebilme ve kendi simgesi.
 - **2026-12-11 — Telefon sürümü (bu depo):** GitHub Pages'te yayın, ana ekrana eklenebilir web uygulaması (PWA), "V3" kart simgesi, internetsiz çalışma (service worker), iPhone çentik/alt çubuk boşlukları, dokunmatik ekranda klavye ipuçlarının gizlenmesi. Masaüstüne özel kodlar çıkarıldı.
+- **2026-12-15 — Mac sürümü:** Safari "Dock'a Ekle" kurulumu, kalıcı depolama isteği (navigator.storage.persist) ile ilerlemenin silinmemesi, önbellek sürümü v2.
