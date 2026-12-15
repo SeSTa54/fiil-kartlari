@@ -6,7 +6,7 @@
 <title>Fiil kartları</title>
 <meta name="description" content="İngilizce düzensiz fiillerin 1., 2. ve 3. hallerini çalışmak için bilgi kartı uygulaması.">
 <meta name="theme-color" content="#1f3a9e">
-<script>try{if(localStorage.getItem("fiilkart.night")==="1")document.documentElement.dataset.night=""}catch(e){}</script>
+<script>try{const n=localStorage.getItem("fiilkart.night");if(n==="1"||(n===null&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.night=""}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiil Kartları">
@@ -18,9 +18,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#1f3a9e,#0b1433);--card:light-dark(#fff,#18203f);--cink:light-dark(#16204a,#eef1ff);--mute:light-dark(#5b6694,#a3acd6);--line:light-dark(#d3ddf6,#283366);--red:#e63946;--acc:#ffd23f;--ok:#1f9d55;--soft:rgba(255,255,255,.13);--fg:#fff;--sub:#dfe5ff;--sub2:#c9d2f7;--on:#16204a;--inbg:#fff;--btnw:#fff}
-:root[data-night]{color-scheme:dark;--bg:#14110e;--card:#221d18;--cink:#e6d6bf;--mute:#9c8c76;--line:#2e2720;--red:#c4705c;--acc:#c99a45;--ok:#5f8a5a;--soft:rgba(230,214,191,.08);--fg:#e6d6bf;--sub:#b9a78e;--sub2:#958570;--on:#1a1510;--inbg:#2c261f;--btnw:#2c261f}
-:root[data-night] .face{box-shadow:none}
-:root[data-night] input,:root[data-night] input:disabled{color:var(--cink);-webkit-text-fill-color:var(--cink)}
+:root[data-night]{color-scheme:dark;--bg:#121110;--card:#1e1c1a;--cink:#d9d1c4;--mute:#948b7e;--line:#2c2926;--red:#d07a68;--acc:#d2a55a;--ok:#7fa874;--soft:rgba(217,209,196,.07);--fg:#d9d1c4;--sub:#aea596;--sub2:#8f877b;--on:#161412;--inbg:#2a2724;--btnw:#2a2724}
+:root[data-night] body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+:root[data-night] .face{box-shadow:none;border:1px solid var(--line);background-image:none!important}
+:root[data-night] .top{border-bottom:1px solid var(--line)}
+:root[data-night] input,:root[data-night] input:disabled{color:var(--cink);-webkit-text-fill-color:var(--cink);background:var(--inbg);border-color:#3a3632;caret-color:var(--acc)}
+:root[data-night] input.ok{border-color:var(--ok)}:root[data-night] input.bad{border-color:var(--red)}
+:root[data-night] .chip,:root[data-night] .seg button{border:1px solid var(--line)}
+:root[data-night] .chip[aria-pressed=true],:root[data-night] .seg button[aria-pressed=true]{border-color:var(--acc)}
+:root[data-night] .track{background:var(--line)}
+:root[data-night] :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #night{background:var(--soft);color:var(--fg)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -447,13 +454,13 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
   else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
 });
-function setNight(on){
+function setNight(on,keep){
   if(on)document.documentElement.dataset.night='';else delete document.documentElement.dataset.night;
   $('night').setAttribute('aria-pressed',on);$('night').textContent=on?'Gündüz modu':'Gece modu';
-  document.querySelector('meta[name=theme-color]').content=on?'#14110e':'#1f3a9e';
-  try{localStorage.setItem('fiilkart.night',on?'1':'0')}catch(e){}
+  document.querySelector('meta[name=theme-color]').content=on?'#121110':'#1f3a9e';
+  if(keep)try{localStorage.setItem('fiilkart.night',on?'1':'0')}catch(e){}
 }
-$('night').addEventListener('click',()=>setNight(!('night' in document.documentElement.dataset)));
+$('night').addEventListener('click',()=>setNight(!('night' in document.documentElement.dataset),true));
 setNight('night' in document.documentElement.dataset);
 let armed=false;
 $('reset').addEventListener('click',()=>{
