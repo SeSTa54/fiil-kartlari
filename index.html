@@ -6,6 +6,7 @@
 <title>Fiil kartları</title>
 <meta name="description" content="İngilizce düzensiz fiillerin 1., 2. ve 3. hallerini çalışmak için bilgi kartı uygulaması.">
 <meta name="theme-color" content="#1f3a9e">
+<script>try{if(localStorage.getItem("fiilkart.night")==="1")document.documentElement.dataset.night=""}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fiil Kartları">
@@ -16,11 +17,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#1f3a9e,#0b1433);--card:light-dark(#fff,#18203f);--cink:light-dark(#16204a,#eef1ff);--mute:light-dark(#5b6694,#a3acd6);--line:light-dark(#d3ddf6,#283366);--red:#e63946;--acc:#ffd23f;--ok:#1f9d55;--soft:rgba(255,255,255,.13)}
+:root{color-scheme:light dark;--bg:light-dark(#1f3a9e,#0b1433);--card:light-dark(#fff,#18203f);--cink:light-dark(#16204a,#eef1ff);--mute:light-dark(#5b6694,#a3acd6);--line:light-dark(#d3ddf6,#283366);--red:#e63946;--acc:#ffd23f;--ok:#1f9d55;--soft:rgba(255,255,255,.13);--fg:#fff;--sub:#dfe5ff;--sub2:#c9d2f7;--on:#16204a;--inbg:#fff;--btnw:#fff}
+:root[data-night]{color-scheme:dark;--bg:#14110e;--card:#221d18;--cink:#e6d6bf;--mute:#9c8c76;--line:#2e2720;--red:#c4705c;--acc:#c99a45;--ok:#5f8a5a;--soft:rgba(230,214,191,.08);--fg:#e6d6bf;--sub:#b9a78e;--sub2:#958570;--on:#1a1510;--inbg:#2c261f;--btnw:#2c261f}
+:root[data-night] .face{box-shadow:none}
+:root[data-night] input,:root[data-night] input:disabled{color:var(--cink);-webkit-text-fill-color:var(--cink)}
+#night{background:var(--soft);color:var(--fg)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 16px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -34,11 +39,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 <style>
 header h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
-header p{margin:0;color:#dfe5ff;max-width:60ch}
+header p{margin:0;color:var(--sub);max-width:60ch}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip,.seg button{background:var(--soft);color:#fff}
+.chip,.seg button{background:var(--soft);color:var(--fg)}
 .chip span{opacity:.7;font-size:14px}
-.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:#16204a;font-weight:600}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:600}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:13px;background:rgba(0,0,0,.18)}
 </style>
 <div class="wrap">
@@ -51,11 +56,12 @@ header p{margin:0;color:#dfe5ff;max-width:60ch}
       <button type="button" id="mCard" aria-pressed="true">Kart çevir</button>
       <button type="button" id="mType" aria-pressed="false">Yazarak cevapla</button>
     </div>
+    <button type="button" class="chip" id="night" aria-pressed="false">Gece modu</button>
     <button type="button" class="chip" id="restart">Karıştır, baştan başla</button>  </div>
 </header>
 
 <style>
-.prog{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-size:15px;color:#dfe5ff}
+.prog{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-size:15px;color:var(--sub)}
 .track{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
 #fill{height:100%;width:0;background:var(--acc);transition:width .3s}
 .card{position:relative;height:clamp(270px,44vh,340px);perspective:1200px;cursor:pointer}
@@ -110,21 +116,21 @@ header p{margin:0;color:#dfe5ff;max-width:60ch}
 <style>
 .acts{display:flex;gap:10px;margin-top:22px}
 .acts button{flex:1;min-height:52px;font-weight:600;font-size:17px}
-#flipBtn,#next{background:var(--acc);color:#16204a}
-#dont{background:#fff;color:var(--red)}
-#know{background:var(--ok);color:#fff}
+#flipBtn,#next{background:var(--acc);color:var(--on)}
+#dont{background:var(--btnw);color:var(--red)}
+#know{background:var(--ok);color:var(--fg)}
 form{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label{display:grid;gap:4px;font-size:14px;color:#dfe5ff}
-input{min-height:50px;border-radius:10px;border:3px solid transparent;padding:0 14px;font-size:18px;background:#fff;color:#16204a}
+label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+input{min-height:50px;border-radius:10px;border:3px solid transparent;padding:0 14px;font-size:18px;background:var(--inbg);color:var(--on)}
 input.ok{border-color:var(--ok)}input.bad{border-color:var(--red)}
-form button{grid-column:1/-1;background:var(--acc);color:#16204a;font-weight:600;min-height:52px;font-size:17px}
+form button{grid-column:1/-1;background:var(--acc);color:var(--on);font-weight:600;min-height:52px;font-size:17px}
 #fb{grid-column:1/-1;margin:0;font-size:17px;min-height:1.5em}
 #fb b{color:var(--acc)}
 .cor{min-height:1.3em;color:var(--acc);font-size:15px}
-input:disabled{opacity:1;-webkit-text-fill-color:#16204a}
-#idk{grid-column:1/-1;background:var(--soft);color:#fff;min-height:44px;font-weight:400}
+input:disabled{opacity:1;-webkit-text-fill-color:var(--on)}
+#idk{grid-column:1/-1;background:var(--soft);color:var(--fg);min-height:44px;font-weight:400}
 #idk[hidden]{display:none}
-.keys{margin:14px 0 0;font-size:14px;color:#c9d2f7}
+.keys{margin:14px 0 0;font-size:14px;color:var(--sub2)}
 </style>
     <div class="acts" id="cardActs">
       <button type="button" id="flipBtn">Çevir</button>
@@ -150,10 +156,10 @@ input:disabled{opacity:1;-webkit-text-fill-color:#16204a}
 #missList b{color:var(--red)}
 .dacts{display:flex;flex-wrap:wrap;gap:10px}
 .dacts button{font-weight:600}
-#again{background:var(--red);color:#fff}
-#newRound{background:var(--acc);color:#16204a}
-footer{margin-top:28px;font-size:14px;color:#c9d2f7;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-#reset{background:transparent;color:#c9d2f7;text-decoration:underline;padding:0 4px}
+#again{background:var(--red);color:var(--fg)}
+#newRound{background:var(--acc);color:var(--on)}
+footer{margin-top:28px;font-size:14px;color:var(--sub2);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#reset{background:transparent;color:var(--sub2);text-decoration:underline;padding:0 4px}
 </style>
   <section id="done" hidden>
     <h2 id="sumT"></h2>
@@ -407,6 +413,14 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'&&st.flipped){e.preventDefault();mark(true)}
   else if(e.key==='ArrowLeft'&&st.flipped){e.preventDefault();mark(false)}
 });
+function setNight(on){
+  if(on)document.documentElement.dataset.night='';else delete document.documentElement.dataset.night;
+  $('night').setAttribute('aria-pressed',on);$('night').textContent=on?'Gündüz modu':'Gece modu';
+  document.querySelector('meta[name=theme-color]').content=on?'#14110e':'#1f3a9e';
+  try{localStorage.setItem('fiilkart.night',on?'1':'0')}catch(e){}
+}
+$('night').addEventListener('click',()=>setNight(!('night' in document.documentElement.dataset)));
+setNight('night' in document.documentElement.dataset);
 let armed=false;
 $('reset').addEventListener('click',()=>{
   if(!armed){armed=true;$('reset').textContent='Emin misin? Silmek için tekrar bas';setTimeout(()=>{armed=false;$('reset').textContent='İlerlemeyi sıfırla'},4000);return}
